@@ -117,3 +117,26 @@ body.fit-fill .player-wrap video{object-fit:fill}
 
 /* Fallback IPTV mediante proxy HTTPS */
 .panel-state.status-proxy{color:#38bdf8}
+
+/* Pantalla grande: cuadrícula completa sin desplazamiento vertical */
+@media(min-width:851px){
+  .dashboard{
+    height:calc(100vh - 230px)!important;
+    grid-template-rows:repeat(var(--monitor-rows,2),minmax(0,1fr))!important;
+    align-items:stretch!important;
+    overflow:hidden;
+  }
+  @supports(height:100dvh){
+    .dashboard{height:calc(100dvh - 230px)!important}
+  }
+  .dashboard .panel{
+    height:100%!important;
+    min-height:0!important;
+    align-self:stretch;
+  }
+  .dashboard .player-wrap{
+    flex:1 1 auto!important;
+    min-height:0!important;
+    aspect-ratio:auto!important;
+  }
+}
