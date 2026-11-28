@@ -288,3 +288,28 @@ body.light-mode .player-wrap iframe{background:#05080e}
     body.clean-view .dashboard.panels-5{height:calc(100dvh - 42px)!important}
   }
 }
+
+
+/* Tres cámaras: dos arriba y una centrada abajo, todas del mismo tamaño */
+@media(min-width:851px){
+  .dashboard.panels-3{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    grid-template-rows:repeat(2,minmax(0,1fr))!important;
+    align-items:stretch!important;
+  }
+  .dashboard.panels-3 .panel{
+    grid-column:span 2!important;
+    grid-row:auto!important;
+    width:auto!important;
+    height:100%!important;
+    min-height:0!important;
+  }
+  .dashboard.panels-3 .panel:nth-child(3){grid-column:2 / span 2!important}
+  body.clean-view .dashboard.panels-3{
+    height:calc(100vh - 42px)!important;
+    grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  }
+  @supports(height:100dvh){
+    body.clean-view .dashboard.panels-3{height:calc(100dvh - 42px)!important}
+  }
+}
