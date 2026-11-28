@@ -140,3 +140,7 @@ body.fit-fill .player-wrap video{object-fit:fill}
     aspect-ratio:auto!important;
   }
 }
+
+@media(min-width:851px){
+  .dashboard:not(.panels-6){grid-template-rows:none!important}
+}
