@@ -567,3 +567,27 @@ setupToolbarMenu('panelsMenuBtn','panelsMenu');
 setupToolbarMenu('playbackMenuBtn','playbackMenu');
 setupToolbarMenu('importMenuBtn','importMenu');
 setupToolbarMenu('optionsMenuBtn','optionsMenu');
+
+
+// Alternar tema claro/oscuro y conservar la preferencia en este dispositivo.
+const themeToggleBtn=document.querySelector('#themeToggleBtn');
+let colorTheme=localStorage.getItem('multivista-color-theme')||'dark';
+function applyColorTheme(){
+ document.body.classList.toggle('light-mode',colorTheme==='light');
+ if(themeToggleBtn){
+  const next=colorTheme==='dark'?'claro':'oscuro';
+  themeToggleBtn.textContent='💡';
+  themeToggleBtn.title='Cambiar a modo '+next;
+  themeToggleBtn.setAttribute('aria-label','Cambiar a modo '+next);
+  themeToggleBtn.setAttribute('aria-pressed',String(colorTheme==='light'));
+ }
+}
+if(themeToggleBtn){
+ applyColorTheme();
+ themeToggleBtn.addEventListener('click',()=>{
+  colorTheme=colorTheme==='dark'?'light':'dark';
+  localStorage.setItem('multivista-color-theme',colorTheme);
+  applyColorTheme();
+  toast(colorTheme==='light'?'Modo claro activado':'Modo oscuro activado');
+ });
+}
