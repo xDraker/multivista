@@ -192,3 +192,17 @@ body.fit-fill .player-wrap video{object-fit:fill}
     aspect-ratio:auto!important;
   }
 }
+
+
+/* Modo monitoreo: separación mínima entre las seis cámaras */
+@media(min-width:851px){
+  body.clean-view .dashboard{
+    gap:1px!important;
+    background:#000!important;
+  }
+  body.clean-view .dashboard .panel{
+    margin:0!important;
+    border:0!important;
+    border-radius:0!important;
+  }
+}
