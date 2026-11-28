@@ -1,9 +1,13 @@
 {
   "name": "multivista-proxy-egress-test",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
+  "type": "module",
   "description": "Temporary isolated outbound HTTPS proxy diagnostics",
   "engines": { "node": ">=20" },
   "scripts": { "start": "node server.js" },
-  "dependencies": { "undici": "6.21.3" }
+  "dependencies": {
+    "https-proxy-agent": "7.0.6",
+    "socks-proxy-agent": "8.0.5"
+  }
 }
