@@ -144,3 +144,51 @@ body.fit-fill .player-wrap video{object-fit:fill}
 @media(min-width:851px){
   .dashboard:not(.panels-6){grid-template-rows:none!important}
 }
+
+
+/* Modo monitoreo en pantalla completa: prioridad absoluta a las cámaras */
+@media(min-width:851px){
+  body.clean-view .topbar{
+    height:42px!important;
+    min-height:42px!important;
+    padding:3px 10px!important;
+    border:0!important;
+    background:#05080e!important;
+  }
+  body.clean-view #editBtn{display:none!important}
+  body.clean-view .top-actions{margin:0!important}
+  body.clean-view .top-actions #fullscreenBtn{
+    width:34px;height:32px;padding:4px!important;
+    opacity:.72;
+  }
+  body.clean-view main{
+    max-width:none!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  body.clean-view .dashboard{
+    width:100%!important;
+    height:calc(100vh - 42px)!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    gap:3px!important;
+    overflow:hidden!important;
+  }
+  @supports(height:100dvh){
+    body.clean-view .dashboard{height:calc(100dvh - 42px)!important}
+  }
+  body.clean-view .dashboard .panel{
+    height:100%!important;
+    min-height:0!important;
+    border-radius:3px!important;
+    border-width:0!important;
+  }
+  body.clean-view .dashboard .player-wrap{
+    height:100%!important;
+    min-height:0!important;
+    flex:1 1 auto!important;
+    aspect-ratio:auto!important;
+  }
+}
