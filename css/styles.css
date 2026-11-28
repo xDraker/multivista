@@ -262,3 +262,29 @@ body.light-mode .channel-list .channel-details small{color:#596779}
 /* El tema claro conserva el fondo negro del vídeo para evitar alterar la imagen */
 body.light-mode .player-wrap video,
 body.light-mode .player-wrap iframe{background:#05080e}
+
+
+/* Cinco cámaras: tres arriba y dos centradas abajo, todas del mismo tamaño */
+@media(min-width:851px){
+  .dashboard.panels-5{
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    grid-template-rows:repeat(2,minmax(0,1fr))!important;
+    align-items:stretch!important;
+  }
+  .dashboard.panels-5 .panel{
+    grid-column:span 2!important;
+    grid-row:auto!important;
+    width:auto!important;
+    height:100%!important;
+    min-height:0!important;
+  }
+  .dashboard.panels-5 .panel:nth-child(4){grid-column:2 / span 2!important}
+  .dashboard.panels-5 .panel:nth-child(5){grid-column:4 / span 2!important}
+  body.clean-view .dashboard.panels-5{
+    height:calc(100vh - 42px)!important;
+    grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  }
+  @supports(height:100dvh){
+    body.clean-view .dashboard.panels-5{height:calc(100dvh - 42px)!important}
+  }
+}
