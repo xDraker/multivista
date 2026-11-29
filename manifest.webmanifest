@@ -5,5 +5,12 @@
   "display": "standalone",
   "background_color": "#090e18",
   "theme_color": "#090e18",
-  "icons": []
+  "icons": [
+    {
+      "src": "./assets/tv-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
