@@ -599,7 +599,6 @@ function setupToolbarMenu(buttonId,menuId){
 }
 setupToolbarMenu('panelsMenuBtn','panelsMenu');
 setupToolbarMenu('playbackMenuBtn','playbackMenu');
-setupToolbarMenu('importMenuBtn','importMenu');
 setupToolbarMenu('optionsMenuBtn','optionsMenu');
 
 
