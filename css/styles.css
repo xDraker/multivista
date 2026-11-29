@@ -364,3 +364,12 @@ body.light-mode .player-wrap iframe{background:#05080e}
 #optionsMenu .button{display:flex!important;visibility:visible!important;opacity:1!important;min-height:40px!important;width:100%;color:var(--text)!important;background:var(--surface)!important;align-items:center!important;justify-content:flex-start!important}
 #optionsMenu .button:hover{background:#263750!important}
 @media(max-width:850px){#optionsMenu:not([hidden]){left:0!important;right:0!important;width:100%!important}}
+
+
+/* Encabezado a la izquierda y controles a la derecha */
+@media(min-width:851px){
+  .toolbar{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:18px!important}
+  .toolbar-title{display:flex!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;flex:0 0 auto}
+  .toolbar-title>div{text-align:left!important}
+  .toolbar-actions{width:auto!important;flex:1 1 auto;justify-content:flex-end!important;flex-wrap:wrap;gap:10px}
+}
