@@ -355,3 +355,11 @@ body.light-mode .player-wrap iframe{background:#05080e}
 .menu-section-title{padding:7px 9px 2px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.1px}
 .menu-section-title:not(:first-child){margin-top:5px;border-top:1px solid var(--line);padding-top:11px}
 @media(max-width:850px){.toolbar-menu.sources-menu{min-width:0}}
+
+
+/* Fix visibilidad y apilamiento del menú Opciones */
+.toolbar-dropdown:has(#optionsMenu){position:relative;z-index:1000;overflow:visible}
+#optionsMenu:not([hidden]){display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:absolute!important;z-index:10000!important;min-width:220px!important;max-height:min(70vh,360px);overflow-y:auto!important}
+#optionsMenu .button{display:flex!important;visibility:visible!important;opacity:1!important;min-height:40px!important;width:100%;color:var(--text)!important;background:var(--surface)!important;align-items:center!important;justify-content:flex-start!important}
+#optionsMenu .button:hover{background:#263750!important}
+@media(max-width:850px){#optionsMenu:not([hidden]){left:0!important;right:0!important;width:100%!important}}
