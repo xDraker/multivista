@@ -44,6 +44,7 @@ async function readBody(req, limit = 1024 * 1024) {
 
 const dns = require('node:dns').promises;
 const net = require('node:net');
+const dgram = require('node:dgram');
 // Keep the deployment's custom allowlist, but always permit Google DAI:
  // its manifests are used by the DPS-origin channels in the Multivista list.
 const configuredIptvHosts = process.env.IPTV_PROXY_ALLOWED_HOSTS;
@@ -343,6 +344,35 @@ async function handleIptvProxy(req, res, rawUrl) {
   }
 }
 
+
+let shoaClockCache = null;
+let shoaClockCacheAt = 0;
+function queryShoA_Ntp() {
+  return new Promise((resolve,reject) => {
+    const socket=dgram.createSocket('udp4');
+    const packet=Buffer.alloc(48); packet[0]=0x1B;
+    const timeout=setTimeout(()=>{socket.close();reject(new Error('Timeout consultando ntp.shoa.cl'));},2500);
+    socket.once('error',error=>{clearTimeout(timeout);try{socket.close();}catch{}reject(error);});
+    socket.once('message',message=>{
+      clearTimeout(timeout);try{socket.close();}catch{}
+      if(message.length<48 || (message[1]&0x7)===0){reject(new Error('Respuesta NTP no válida'));return;}
+      const seconds=message.readUInt32BE(40)-2208988800;
+      const fraction=message.readUInt32BE(44)/4294967296;
+      resolve(Math.round((seconds+fraction)*1000));
+    });
+    socket.send(packet,123,'ntp.shoa.cl',error=>{
+      if(error){clearTimeout(timeout);try{socket.close();}catch{}reject(error);}
+    });
+  });
+}
+async function getShoAClock() {
+  const now=Date.now();
+  if(shoaClockCache && now-shoaClockCacheAt<30000) return shoaClockCache+(now-shoaClockCacheAt);
+  const ntpEpoch=await queryShoA_Ntp();
+  shoaClockCache=ntpEpoch; shoaClockCacheAt=Date.now();
+  return ntpEpoch;
+}
+
 const server = http.createServer(async (req, res) => {
   applyCors(res);
 
@@ -356,6 +386,19 @@ const server = http.createServer(async (req, res) => {
     requestUrl = new URL(req.url, 'http://localhost');
   } catch {
     return sendText(res, 400, 'Invalid URL');
+  }
+
+  if (req.method === 'GET' && requestUrl.pathname === '/api/time') {
+    try {
+      const unixMs=await getShoAClock();
+      res.setHeader('Content-Type','application/json; charset=utf-8');
+      res.setHeader('Cache-Control','no-store');
+      res.statusCode=200;
+      return res.end(JSON.stringify({unixMs,source:'SHOA NTP',synchronized:true}));
+    } catch(error) {
+      console.error('[clock] SHOA NTP synchronization failed:',error?.message||error);
+      return sendText(res,503,'No se pudo sincronizar con ntp.shoa.cl');
+    }
   }
 
   if (req.method === 'GET' && requestUrl.pathname === '/healthz') {
