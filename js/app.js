@@ -566,8 +566,8 @@ document.querySelector('#m3uFile').addEventListener('change',async e=>{
 }); 
 const fitBtn=document.querySelector('#fitModeBtn');
 let fitMode=localStorage.getItem('multivista-fit-mode')||'contain';
-function applyFitMode(){document.body.classList.toggle('fit-fill',fitMode==='fill');if(fitBtn)fitBtn.textContent=fitMode==='fill'?'Ajuste: Llenar panel':'Ajuste: Proporcional'}
-if(fitBtn){applyFitMode();fitBtn.addEventListener('click',()=>{fitMode=fitMode==='contain'?'fill':'contain';localStorage.setItem('multivista-fit-mode',fitMode);applyFitMode();toast(fitMode==='fill'?'El video llenará el panel; puede deformarse':'Se conserva la proporción original del video')})}
+function applyFitMode(){document.body.classList.toggle('fit-fill',fitMode==='fill');if(fitBtn)fitBtn.textContent=fitMode==='fill'?'Ajuste: Llenar sin deformar':'Ajuste: Proporcional'}
+if(fitBtn){applyFitMode();fitBtn.addEventListener('click',()=>{fitMode=fitMode==='contain'?'fill':'contain';localStorage.setItem('multivista-fit-mode',fitMode);applyFitMode();toast(fitMode==='fill'?'El contenido llenará el panel sin deformarse; puede recortar los bordes':'Se conserva la proporción original del contenido')})}
 load();
 // Reanudar automáticamente todas las transmisiones guardadas al abrir o recargar la web.
 function autoplaySavedStreams(){
