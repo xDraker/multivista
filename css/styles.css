@@ -338,3 +338,13 @@ body.light-mode .player-wrap iframe{background:#05080e}
     opacity:1!important;
   }
 }
+
+
+/* Centrar la barra principal y reforzar la lectura de sus accesos */
+@media(min-width:851px){
+  .toolbar{justify-content:center}
+  .toolbar-title{display:none}
+  .toolbar-actions{width:100%;justify-content:center;flex-wrap:wrap;gap:10px}
+}
+.toolbar-actions>.button,.toolbar-actions .menu-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.toolbar-menu .button,.toolbar-menu .file-button{display:flex;align-items:center;gap:8px;text-align:left}
