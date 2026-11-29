@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090e18">
   <meta name="description" content="Multivista: panel de monitoreo para YouTube y listas M3U.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/styles.css?v=20261128-08">
+  <link rel="stylesheet" href="css/styles.css?v=20261128-09">
   <style>
   .shoa-clock{display:none;position:fixed;top:12px;left:14px;z-index:10000;padding:9px 13px;border:1px solid #ffffff22;border-radius:9px;background:#07111de8;color:#f4f8ff;box-shadow:0 4px 18px #0007;pointer-events:none;font-family:Inter,system-ui,sans-serif;line-height:1.2;backdrop-filter:blur(8px)}
   body.browser-fullscreen .shoa-clock{display:block}
@@ -87,7 +87,7 @@
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script src="js/app.js?v=20261128-08"></script>
+  <script src="js/app.js?v=20261128-09"></script>
   <script>
   (() => {
     const CLOCK_API = 'https://multivista-ledrium-proxy.onrender.com/api/time';
@@ -95,9 +95,25 @@
     const dateNode = document.getElementById('shoaClockDate');
     const statusNode = document.getElementById('shoaClockStatus');
     let serverEpoch = null, syncedAt = 0, syncOk = false;
+    const themeButton = document.getElementById('themeToggleBtn');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
     function updateFullscreenVisibility() {
-      const fullscreen = window.outerWidth >= screen.width - 2 && window.outerHeight >= screen.height - 2;
+      const fullscreen = Boolean(document.fullscreenElement) ||
+        (window.outerWidth >= screen.width - 2 && window.outerHeight >= screen.height - 2);
       document.body.classList.toggle('browser-fullscreen', fullscreen);
+
+      // F11 activa el tema claro temporalmente; al salir se restaura la preferencia guardada.
+      const savedTheme = localStorage.getItem('multivista-color-theme') || 'dark';
+      const lightMode = fullscreen || savedTheme === 'light';
+      document.body.classList.toggle('light-mode', lightMode);
+      if (themeMeta) themeMeta.setAttribute('content', lightMode ? '#f2f4f7' : '#090e18');
+      if (themeButton) {
+        themeButton.title = fullscreen
+          ? 'Modo claro automático durante pantalla completa'
+          : 'Cambiar a modo ' + (savedTheme === 'light' ? 'oscuro' : 'claro');
+        themeButton.setAttribute('aria-label', themeButton.title);
+        themeButton.setAttribute('aria-pressed', String(lightMode));
+      }
     }
     function renderClock() {
       const now = serverEpoch === null ? Date.now() : serverEpoch + (performance.now() - syncedAt);
@@ -120,7 +136,7 @@
       renderClock();
     }
     updateFullscreenVisibility();
-    window.addEventListener('resize',updateFullscreenVisibility);
+    window.addEventListener('resize',updateFullscreenVisibility);\n    window.addEventListener('keydown',event=>{if(event.key==='F11')setTimeout(updateFullscreenVisibility,150)});
     document.addEventListener('fullscreenchange',updateFullscreenVisibility);
     synchronizeClock(); renderClock();
     setInterval(renderClock,250); setInterval(synchronizeClock,60000);
