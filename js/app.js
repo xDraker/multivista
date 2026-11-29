@@ -16,7 +16,7 @@ function addStream(name,url){if(streams.length>=6){toast('Máximo de 6 paneles')
 function removeStream(pid){destroyPlayer(pid);const card=dashboard.querySelector('[data-id="'+pid+'"]');card?.querySelector('.player-wrap')?.replaceChildren();streams=streams.filter(s=>s.id!==pid);save();render();toast('Panel cerrado y transmisión detenida')}
 function replaceStream(pid,channel){const current=streams.find(s=>s.id===pid);if(!current)return false;const entry=players.get(pid);if(entry?.backgroundSlot)entry.backgroundSlot.remove();destroyPlayer(pid);current.name=channel.name;current.url=channel.url;current.muted=true;save();render();const card=dashboard.querySelector('[data-id="'+pid+'"]'),wrap=card?.querySelector('.player-wrap');if(card&&wrap)startPlayer(current,wrap,card);return true}
 function askPanelToReplace(channel,onSuccess){let picker=document.querySelector('#replacePanelDialog');if(!picker){picker=document.createElement('dialog');picker.id='replacePanelDialog';picker.className='dialog replace-dialog';picker.innerHTML='<div class="dialog-head"><div><h2>Reemplazar un panel</h2><p>Ya tienes 6 paneles ocupados. ¿Cuál deseas reemplazar por este canal?</p></div><button type="button" class="icon-button" data-close aria-label="Cerrar">×</button></div><div class="replace-panel-list"></div><div class="dialog-actions"><button type="button" class="button secondary" data-close>Cancelar</button></div>';picker.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>picker.close()));document.body.append(picker)}const list=picker.querySelector('.replace-panel-list');list.innerHTML='';streams.forEach((stream,index)=>{const button=document.createElement('button');button.type='button';button.className='replace-panel-option';const name=document.createElement('strong');name.textContent='Panel '+(index+1)+': '+stream.name;const source=document.createElement('small');source.textContent=stream.url;button.append(name,source);button.addEventListener('click',()=>{if(replaceStream(stream.id,channel)){picker.close();if(onSuccess)onSuccess();toast('Panel '+(index+1)+' reemplazado por '+channel.name)}});list.append(button)});if(typeof picker.showModal==='function')picker.showModal();else picker.setAttribute('open','')}
-function destroyPlayer(pid){const p=players.get(pid);if(p){try{if(p.refreshTimer)clearInterval(p.refreshTimer);if(p.captureWatchTimer)clearInterval(p.captureWatchTimer);if(p.captureStream)p.captureStream.getTracks().forEach(track=>track.stop());if(p.player?.destroy)p.player.destroy();if(p.hls)p.hls.destroy();if(p.mpegts)p.mpegts.destroy();if(p.peerConnection)p.peerConnection.close();if(p.whepSessionUrl)fetch(p.whepSessionUrl,{method:'DELETE',keepalive:true}).catch(()=>{})}catch{}players.delete(pid)}}
+function destroyPlayer(pid){const p=players.get(pid);if(p){try{if(p.watchdogTimer)clearInterval(p.watchdogTimer);if(p.refreshTimer)clearInterval(p.refreshTimer);if(p.captureWatchTimer)clearInterval(p.captureWatchTimer);if(p.captureStream)p.captureStream.getTracks().forEach(track=>track.stop());if(p.player?.destroy)p.player.destroy();if(p.hls)p.hls.destroy();if(p.mpegts)p.mpegts.destroy();if(p.peerConnection)p.peerConnection.close();if(p.whepSessionUrl)fetch(p.whepSessionUrl,{method:'DELETE',keepalive:true}).catch(()=>{})}catch{}players.delete(pid)}}
 function render(){const liveNodes=new Map();for(const s of streams){const oldWrap=dashboard.querySelector('[data-id=\"'+s.id+'\"] .player-wrap');if(oldWrap&&players.has(s.id)&&oldWrap.childNodes.length)liveNodes.set(s.id,Array.from(oldWrap.childNodes));}dashboard.innerHTML='';const n=streams.length,cols=n>=5?3:n>=3?2:n||1,rows=Math.max(1,Math.ceil(n/cols));dashboard.className='dashboard panels-'+n;dashboard.style.height=n?'calc(100vh - 235px)':'auto';dashboard.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';dashboard.style.gridTemplateRows=n?'repeat('+rows+',minmax(0,1fr))':'none';countEl.textContent=streams.length+' / 6 PANELES';emptyState.hidden=streams.length>0;for(const s of streams){const card=document.createElement('article');card.className='panel '+(s.fit==='fill'?'fit-fill ':s.fit==='contain'?'fit-contain ':'')+(s.size==='small'?'small':s.size==='wide'?'wide':s.size==='full'?'full':'')+(s.tall?' tall':'');card.dataset.id=s.id;card.draggable=editMode;
 const head=document.createElement('div');head.className='panel-head';head.innerHTML='<span class="panel-name"></span><span class="panel-state">● LISTO</span><div class="panel-tools"></div>';head.querySelector('.panel-name').textContent=s.name;
 const tools=head.querySelector('.panel-tools');const addTool=(label,title,fn)=>{const b=document.createElement('button');b.className='icon-button';b.textContent=label;b.title=title;b.onclick=fn;tools.append(b)};
@@ -98,6 +98,22 @@ async function startWhep(s,video,state,entry){
 
 function setPanelStatus(state,text,status){if(!state)return;state.textContent=text;state.classList.remove('status-live','status-connecting','status-waiting','status-recovering','status-error','status-disconnected');if(status)state.classList.add('status-'+status)}
 function trackVideoState(video,state){let hasPlayed=false;video.addEventListener('playing',()=>{hasPlayed=true;setPanelStatus(state,'● EN VIVO','live')});video.addEventListener('waiting',()=>{setPanelStatus(state,hasPlayed?'● RECUPERANDO SEÑAL':'● CONECTANDO',hasPlayed?'recovering':'connecting')});video.addEventListener('stalled',()=>{setPanelStatus(state,hasPlayed?'● RECUPERANDO SEÑAL':'● CONECTANDO',hasPlayed?'recovering':'connecting')});video.addEventListener('error',()=>setPanelStatus(state,'● ERROR DE FUENTE','error'))}
+function startVideoWatchdog(entry,state){
+ let lastTime=entry.video.currentTime||0,stalledSince=0,recoveryAt=0;
+ entry.watchdogTimer=setInterval(()=>{
+  const video=entry.video;if(!video||players.get(entry.id)!==entry)return;
+  if(video.ended||video.paused){stalledSince=0;lastTime=video.currentTime||0;return;}
+  const current=video.currentTime||0;
+  if(video.readyState>=2&&current>lastTime+0.15){lastTime=current;stalledSince=0;return;}
+  if(!stalledSince)stalledSince=Date.now();
+  if(Date.now()-stalledSince<18000||Date.now()-recoveryAt<20000)return;
+  recoveryAt=Date.now();stalledSince=0;
+  setPanelStatus(state,'● RECUPERANDO SEÑAL','recovering');
+  if(entry.hls){try{if(video.readyState<2)entry.hls.startLoad();else if(!entry.mediaRecoveryTried){entry.mediaRecoveryTried=true;entry.hls.recoverMediaError();}}catch{}}
+  else if(entry.mpegts){try{entry.mpegts.unload();entry.mpegts.load();entry.mpegts.play().catch(()=>{});}catch{}}
+  else video.play().catch(()=>{});
+ },5000);
+}
 
 const IPTV_PROXY_BASE='https://multivista-ledrium-proxy.onrender.com';
 const IPTV_MODE_STORE='multivista-iptv-routes-v1';
@@ -161,7 +177,7 @@ function startPlayer(s,wrap,card,options={}){
  }
  if(kind==='whep'){
   const video=document.createElement('video');video.controls=true;video.autoplay=true;video.playsInline=true;video.muted=s.muted;trackVideoState(video,state);wrap.append(video);
-  const entry={video};players.set(s.id,entry);
+  const entry={id:s.id,video};players.set(s.id,entry);startVideoWatchdog(entry,state);
   video.addEventListener('volumechange',()=>{const nowMuted=video.muted;if(s.muted!==nowMuted){s.muted=nowMuted;save();updateMuteButton(s,card)}});
   startWhep(s,video,state,entry).catch(error=>{if(players.get(s.id)===entry){destroyPlayer(s.id);setPanelStatus(state,'● ERROR WHEP','error');toast('No se pudo abrir '+s.name+': '+error.message)}});
   return;
@@ -171,8 +187,8 @@ function startPlayer(s,wrap,card,options={}){
  const video=document.createElement('video');
  video.controls=true;video.autoplay=true;video.playsInline=true;video.muted=s.muted;
  trackVideoState(video,state);wrap.append(video);
- const entry={video,mode:useProxy?'proxy':'direct',fallbackTimer:null,fallbackStarted:false};
- players.set(s.id,entry);
+ const entry={id:s.id,video,mode:useProxy?'proxy':'direct',fallbackTimer:null,fallbackStarted:false};
+ players.set(s.id,entry);startVideoWatchdog(entry,state);
  const cleanupTimer=()=>{if(entry.fallbackTimer){clearTimeout(entry.fallbackTimer);entry.fallbackTimer=null}};
  const fallback=(reason)=>{
   if(useProxy||entry.fallbackStarted||players.get(s.id)!==entry)return;
