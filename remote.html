@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090e18">
+  <meta name="description" content="Mando remoto de Multivista.">
+  <link rel="stylesheet" href="css/remote.css?v=20261128-01">
+  <title>Mando remoto · Multivista</title>
+</head>
+<body>
+  <main class="remote-shell">
+    <header class="remote-header">
+      <a class="remote-brand" href="./"><span class="brand-mark">M</span><span><b>MULTIVISTA</b><small>MANDO REMOTO</small></span></a>
+      <span id="connectionStatus" class="connection-status offline">Desconectado</span>
+    </header>
+    <section id="pairCard" class="card pair-card">
+      <p class="eyebrow">VINCULAR DISPOSITIVO</p>
+      <h1>Conectar con Multivista</h1>
+      <p>En la pantalla principal abre <b>Opciones → Vincular dispositivo</b> e ingresa aquí el código de seis dígitos.</p>
+      <form id="pairForm">
+        <label for="pairCode">Código de vinculación</label>
+        <input id="pairCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
+        <button class="primary" type="submit">Vincular este dispositivo</button>
+      </form>
+      <p id="pairMessage" class="message" role="status"></p>
+    </section>
+    <section id="controlCard" class="card controls" hidden>
+      <div class="control-heading"><div><p class="eyebrow">DISPOSITIVO VINCULADO</p><h1>Centro de control</h1></div><button id="disconnectBtn" class="quiet" type="button">Desvincular</button></div>
+      <div class="status-line"><span id="tvStatusDot" class="dot"></span><span id="tvStatus">Esperando estado de Multivista…</span></div>
+      <div class="quick-actions">
+        <button id="playAll" class="action play" type="button">▶ Reproducir todo</button>
+        <button id="stopAll" class="action" type="button">■ Detener todo</button>
+        <button id="closeAll" class="action danger" type="button">✕ Cerrar paneles</button>
+      </div>
+      <div class="quick-actions two">
+        <button id="toggleClean" class="action" type="button">⛶ Pantalla limpia</button>
+        <button id="toggleTheme" class="action" type="button">💡 Cambiar tema</button>
+      </div>
+      <div class="section-heading"><h2>Agregar transmisión</h2><span>URL directa o YouTube</span></div>
+      <form id="addStreamForm" class="add-form">
+        <label for="streamName">Nombre</label><input id="streamName" placeholder="Ej. Cámara acceso norte" maxlength="80">
+        <label for="streamUrl">URL de transmisión</label><input id="streamUrl" type="url" placeholder="https://…" required>
+        <button class="primary" type="submit">＋ Agregar al televisor</button>
+      </form>
+      <div class="section-heading"><h2>Paneles activos</h2><span id="panelCount">0 / 6</span></div>
+      <div id="panelList" class="panel-list"><p class="muted">Aún no hay información recibida.</p></div>
+      <p class="footnote">El televisor o PC principal debe permanecer encendido, con Multivista abierta y conectado a Internet.</p>
+    </section>
+    <footer>Multivista · Control remoto seguro</footer>
+  </main>
+  <script src="js/remote.js?v=20261128-01"></script>
+</body>
+</html>
