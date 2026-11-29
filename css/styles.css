@@ -373,3 +373,8 @@ body.light-mode .player-wrap iframe{background:#05080e}
   .toolbar-title>div{text-align:left!important}
   .toolbar-actions{width:auto!important;flex:1 1 auto;justify-content:flex-end!important;flex-wrap:wrap;gap:10px}
 }
+
+
+/* Ajuste de imagen independiente por panel */
+.panel.fit-contain .player-wrap video{object-fit:contain!important}
+.panel.fit-fill .player-wrap video{object-fit:cover!important}
