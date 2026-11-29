@@ -1,5 +1,4 @@
-# Multivista
-
+# Multivista 1.1.0
 Dashboard web para visualizar entre 4 y 6 fuentes de vídeo en una distribución configurable.
 
 ## Fuentes compatibles
