@@ -342,8 +342,9 @@ body.light-mode .player-wrap iframe{background:#05080e}
 
 /* Centrar la barra principal y reforzar la lectura de sus accesos */
 @media(min-width:851px){
-  .toolbar{justify-content:center}
-  .toolbar-title{display:none}
+  .toolbar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+  .toolbar-title{display:flex!important;align-items:center;justify-content:center;text-align:center}
+  .toolbar-title>div{text-align:center}
   .toolbar-actions{width:100%;justify-content:center;flex-wrap:wrap;gap:10px}
 }
 .toolbar-actions>.button,.toolbar-actions .menu-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px}
