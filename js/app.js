@@ -178,14 +178,6 @@ function startPlayer(s,wrap,card,options={}){
  }
  video.play().catch(()=>{});
  if(useProxy)setPanelStatus(state,'● CONECTANDO POR PROXY','connecting');
- // Refresco periódico exclusivo para Chilevisión: recrea solo este reproductor.
- const isChilevision=/chile\s*visi[oó]n|chv/i.test(s.name||'')||/(?:chilevision|chv)/i.test(s.url||'');
- if(isChilevision){
-  entry.refreshTimer=setInterval(()=>{
-   if(players.get(s.id)!==entry)return;
-   startPlayer(s,wrap,card,{useProxy});
-  },30000);
- }
 }
 
 
