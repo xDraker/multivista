@@ -26,7 +26,6 @@ const sendJson = (res, status, body) => {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    'Access-Control-Allow-Origin': FRONTEND_ORIGIN,
     'Access-Control-Allow-Headers': 'Content-Type, X-Device-Token',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
   });
@@ -66,6 +65,12 @@ function sendToRemotes(tvId, payload) {
   }
 }
 const server = http.createServer(async (req, res) => {
+  const requestOrigin = req.headers.origin;
+  const allowedOrigins = new Set([FRONTEND_ORIGIN, 'https://multivista-remote-preview.onrender.com']);
+  if (requestOrigin && allowedOrigins.has(requestOrigin)) {
+    res.setHeader('Access-Control-Allow-Origin', requestOrigin);
+    res.setHeader('Vary', 'Origin');
+  }
   const url = new URL(req.url, 'http://localhost');
   if (req.method === 'OPTIONS') return sendJson(res, 204, {});
   if (req.method === 'GET' && url.pathname === '/health') return sendJson(res, 200, { ok: true, service: 'multivista-remote-control' });
