@@ -348,3 +348,10 @@ body.light-mode .player-wrap iframe{background:#05080e}
 }
 .toolbar-actions>.button,.toolbar-actions .menu-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .toolbar-menu .button,.toolbar-menu .file-button{display:flex;align-items:center;gap:8px;text-align:left}
+
+
+/* Menú unificado de fuentes y paneles */
+.toolbar-menu.sources-menu{min-width:230px}
+.menu-section-title{padding:7px 9px 2px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.1px}
+.menu-section-title:not(:first-child){margin-top:5px;border-top:1px solid var(--line);padding-top:11px}
+@media(max-width:850px){.toolbar-menu.sources-menu{min-width:0}}
