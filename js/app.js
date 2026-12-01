@@ -502,7 +502,18 @@ document.addEventListener('keydown',event=>{
  if(event.key==='F11'&&!event.repeat){setCleanView(!document.body.classList.contains('clean-view'))}
 });
 document.addEventListener('fullscreenchange',()=>setCleanView(Boolean(document.fullscreenElement)));
+const forceReloadToken=new URLSearchParams(window.location.search).get('_mv_force');
+if(forceReloadToken){
+ const cleanUrl=new URL(window.location.href);
+ cleanUrl.searchParams.delete('_mv_force');
+ history.replaceState(null,'',cleanUrl.pathname+cleanUrl.search+cleanUrl.hash);
+}
 document.querySelector('#reloadPageBtn').onclick=()=>window.location.reload();
+document.querySelector('#forceReloadBtn').onclick=()=>{
+ const url=new URL(window.location.href);
+ url.searchParams.set('_mv_force',String(Date.now()));
+ window.location.assign(url.href);
+};
 document.querySelector('#fullscreenBtn').onclick=()=>{
  if(!document.fullscreenElement){
   setCleanView(true);
