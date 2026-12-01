@@ -157,7 +157,8 @@ body.fit-fill .player-wrap video{object-fit:cover}
   }
   body.clean-view #editBtn{display:none!important}
   body.clean-view .top-actions{margin:0!important}
-  body.clean-view .top-actions #fullscreenBtn{
+  body.clean-view .top-actions #fullscreenBtn,
+  body.clean-view .top-actions #reloadPageBtn{
     width:34px;height:32px;padding:4px!important;
     opacity:.72;
   }
