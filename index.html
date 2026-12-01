@@ -9,6 +9,18 @@
   <link rel="shortcut icon" href="assets/tv-icon.svg">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/styles.css?v=20261129-05">
+  <script>
+    (() => {
+      const token = new URLSearchParams(location.search).get('_mv_force');
+      if (!token) return;
+      const stylesheet = document.querySelector('link[href*="css/styles.css"]');
+      if (stylesheet) {
+        const url = new URL(stylesheet.href);
+        url.searchParams.set('force', token);
+        stylesheet.href = url.href;
+      }
+    })();
+  </script>
   <style>
   body.clock-hidden .shoa-clock{display:none!important}
   .shoa-clock{display:none;position:fixed;top:14px;left:16px;z-index:10000;padding:12px 16px;border:1px solid transparent;border-radius:11px;background:transparent;color:#f4f8ff;box-shadow:none;pointer-events:none;font-family:Inter,system-ui,sans-serif;line-height:1.2;backdrop-filter:none;text-shadow:0 2px 5px #000e}
@@ -64,6 +76,7 @@
             <button id="fitModeBtn" class="button secondary" title="Alternar entre proporción original y llenar el panel sin deformar">▣ Ajuste: Proporcional</button>
             <button id="editBtn" class="button secondary">✥ Editar diseño</button>
             <button id="saveBtn" class="button secondary">💾 Guardar vista</button>
+            <button id="forceReloadBtn" class="button secondary" title="Recargar la aplicación y descargar nuevamente sus archivos">⟳ Recarga forzada</button>
           </div>
         </div>
       </div>
@@ -91,7 +104,12 @@
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script src="js/app.js?v=20261130-01"></script>
+  <script>
+    const forceToken = new URLSearchParams(location.search).get('_mv_force');
+    document.write('<script src="js/app.js?v=20261130-02' +
+      (forceToken ? '&force=' + encodeURIComponent(forceToken) : '') +
+      '"><\\/script>');
+  </script>
   <script>
   (() => {
     const CLOCK_API = 'https://multivista-ledrium-proxy.onrender.com/api/time';
