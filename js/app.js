@@ -502,6 +502,7 @@ document.addEventListener('keydown',event=>{
  if(event.key==='F11'&&!event.repeat){setCleanView(!document.body.classList.contains('clean-view'))}
 });
 document.addEventListener('fullscreenchange',()=>setCleanView(Boolean(document.fullscreenElement)));
+document.querySelector('#reloadPageBtn').onclick=()=>window.location.reload();
 document.querySelector('#fullscreenBtn').onclick=()=>{
  if(!document.fullscreenElement){
   setCleanView(true);
