@@ -171,8 +171,40 @@ function startPlayer(s,wrap,card,options={}){
  const kind=classify(s.url);
  if(kind==='youtube'){
   const host=document.createElement('div');host.id='yt-'+s.id;host.style.cssText='position:absolute;inset:0';wrap.append(host);
-  const create=()=>{const player=new YT.Player(host.id,{videoId:youtubeId(s.url),width:'100%',height:'100%',playerVars:{autoplay:1,controls:1,playsinline:1,rel:0,modestbranding:1},events:{onReady:e=>{if(s.muted)e.target.mute();else e.target.unMute();setPanelStatus(state,'● CONECTADO · ESPERANDO VIDEO','waiting')},onStateChange:e=>{setPanelStatus(state,e.data===1?'● EN VIVO / REPRODUCIENDO':e.data===3?'● CARGANDO':e.data===0?'● FINALIZADO':'● YOUTUBE',e.data===1?'live':e.data===3?'connecting':'waiting')},onError:()=>{setPanelStatus(state,'● NO DISPONIBLE','error');toast('YouTube no permite reproducir este vídeo incrustado')}}});players.set(s.id,{player})};
-  if(window.YT?.Player)create();else window.onYouTubeIframeAPIReady=()=>create();
+  const entry={id:s.id,player:null,watchdogTimer:null};
+  players.set(s.id,entry);
+  let lastTime=null,stalledSince=0;
+  const create=()=>{
+   if(players.get(s.id)!==entry||!host.isConnected||entry.player)return;
+   entry.player=new YT.Player(host.id,{videoId:youtubeId(s.url),width:'100%',height:'100%',playerVars:{autoplay:1,controls:1,playsinline:1,rel:0,modestbranding:1},events:{
+    onReady:e=>{
+     if(players.get(s.id)!==entry)return;
+     if(s.muted)e.target.mute();else e.target.unMute();
+     setPanelStatus(state,'● CONECTADO · ESPERANDO VIDEO','waiting');
+     entry.watchdogTimer=setInterval(()=>{
+      if(players.get(s.id)!==entry)return;
+      try{
+       const mode=e.target.getPlayerState(),current=e.target.getCurrentTime();
+       if(mode!==1&&mode!==3){lastTime=null;stalledSince=0;return;}
+       if(!Number.isFinite(current))return;
+       if(lastTime===null||Math.abs(current-lastTime)>0.15){lastTime=current;stalledSince=0;return;}
+       if(!stalledSince)stalledSince=Date.now();
+       if(Date.now()-stalledSince<30000)return;
+       const activeCard=dashboard.querySelector('[data-id="'+s.id+'"]'),activeWrap=activeCard?.querySelector('.player-wrap');
+       if(!activeWrap)return;
+       startPlayer(s,activeWrap,activeCard);
+       toast('Recuperando señal de '+s.name);
+      }catch(error){console.warn('[Multivista] YouTube watchdog:',error);}
+     },5000);
+    },
+    onStateChange:e=>{if(players.get(s.id)!==entry)return;setPanelStatus(state,e.data===1?'● EN VIVO / REPRODUCIENDO':e.data===3?'● CARGANDO':e.data===0?'● FINALIZADO':'● YOUTUBE',e.data===1?'live':e.data===3?'connecting':'waiting')},
+    onError:()=>{if(players.get(s.id)!==entry)return;setPanelStatus(state,'● NO DISPONIBLE','error');toast('YouTube no permite reproducir este vídeo incrustado')}
+   }});
+  };
+  if(window.YT?.Player)create();else{
+   const previous=window.onYouTubeIframeAPIReady;
+   window.onYouTubeIframeAPIReady=()=>{try{previous?.()}finally{create()}};
+  }
   return;
  }
  if(kind==='whep'){
