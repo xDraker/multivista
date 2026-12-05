@@ -122,12 +122,13 @@ function rememberIptvMode(url,mode){const data=getIptvRouteMemory();data[url]=mo
 function getIptvProxyUrl(url){return IPTV_PROXY_BASE+'/iptv?url='+encodeURIComponent(url)}
 function applyCaptureCrop(s,video){
  const c=s.crop;
- if(!c){video.style.removeProperty('width');video.style.removeProperty('height');video.style.removeProperty('left');video.style.removeProperty('top');video.style.removeProperty('object-fit');return;}
+ if(!c){video.style.removeProperty('width');video.style.removeProperty('height');video.style.removeProperty('left');video.style.removeProperty('top');video.style.removeProperty('object-fit');video.style.removeProperty('right');video.style.removeProperty('bottom');return;}
  video.style.setProperty('width',(100/c.w)+'%','important');
  video.style.setProperty('height',(100/c.h)+'%','important');
  video.style.setProperty('left',(-100*c.x/c.w)+'%','important');
  video.style.setProperty('top',(-100*c.y/c.h)+'%','important');
  video.style.setProperty('object-fit','fill','important');
+ video.style.right='auto';video.style.bottom='auto';
 }
 function openCaptureCrop(s){
  const video=players.get(s.id)?.video;
