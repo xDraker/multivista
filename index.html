@@ -101,15 +101,6 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="https://www.youtube.com/iframe_api"></script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script>
-    const forceToken = new URLSearchParams(location.search).get('_mv_force');
-    document.write('<script src="js/app.js?v=20261130-02' +
-      (forceToken ? '&force=' + encodeURIComponent(forceToken) : '') +
-      '"><\\/script>');
-  </script>
   <script>
   (() => {
     const CLOCK_API = 'https://multivista-ledrium-proxy.onrender.com/api/time';
@@ -138,7 +129,8 @@
       if (clockButton) clockButton.style.display = fullscreen ? 'inline-flex' : 'none';
 
       // F11 activa el tema claro temporalmente; al salir se restaura la preferencia guardada.
-      const savedTheme = localStorage.getItem('multivista-color-theme') || 'dark';
+      let savedTheme = 'dark';
+      try { savedTheme = localStorage.getItem('multivista-color-theme') || 'dark'; } catch {}
       const lightMode = fullscreen || savedTheme === 'light';
       document.body.classList.toggle('light-mode', lightMode);
       if (themeMeta) themeMeta.setAttribute('content', lightMode ? '#f2f4f7' : '#090e18');
@@ -160,7 +152,10 @@
     }
     async function synchronizeClock() {
       try {
-        const response = await fetch(CLOCK_API,{cache:'no-store',signal:AbortSignal.timeout(5000)});
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        let response;
+        try { response = await fetch(CLOCK_API,{cache:'no-store',signal:controller.signal}); } finally { clearTimeout(timeout); }
         if (!response.ok) throw new Error('HTTP '+response.status);
         const data = await response.json();
         if (!Number.isFinite(data.unixMs)) throw new Error('Respuesta horaria inválida');
@@ -170,15 +165,30 @@
       }
       renderClock();
     }
+    renderClock();
+    setInterval(renderClock,250);
+    synchronizeClock();
+    setInterval(synchronizeClock,60000);
     updateFullscreenVisibility();
     window.addEventListener('resize',updateFullscreenVisibility);
     window.addEventListener('keydown',event=>{if(event.key==='F11')setTimeout(updateFullscreenVisibility,100)});
     document.addEventListener('fullscreenchange',updateFullscreenVisibility);
     // Mantener reloj y tema sincronizados cuando app.js cambia clean-view.
-    new MutationObserver(updateFullscreenVisibility).observe(document.body,{attributes:true,attributeFilter:['class']});
-    synchronizeClock(); renderClock();
-    setInterval(renderClock,250); setInterval(synchronizeClock,60000);
+    new MutationObserver(records => {
+      const current = document.body.classList.contains('clean-view');
+      if (records.some(record => (record.oldValue || '').split(/\s+/).includes('clean-view') !== current)) updateFullscreenVisibility();
+    }).observe(document.body,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
+
   })();
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
+  <script>
+    const forceToken = new URLSearchParams(location.search).get('_mv_force');
+    document.write('<script src="js/app.js?v=20261130-02' +
+      (forceToken ? '&force=' + encodeURIComponent(forceToken) : '') +
+      '"><\\/script>');
   </script>
 </body>
 </html>
