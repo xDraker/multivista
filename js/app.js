@@ -50,6 +50,7 @@ async function startWhep(s,video,state,entry){
  const iceResponse=await fetch(new URL('/api/stream/ice',endpoint.origin),{cache:'no-store'});
  if(!iceResponse.ok)throw new Error('No se pudo obtener la configuración ICE (HTTP '+iceResponse.status+')');
  const iceConfig=await iceResponse.json();
+ if(players.get(s.id)!==entry)return;
  const pc=new RTCPeerConnection({iceServers:Array.isArray(iceConfig.iceServers)?iceConfig.iceServers:[]});
  entry.peerConnection=pc;
  pc.addTransceiver('video',{direction:'recvonly'});
@@ -98,6 +99,28 @@ async function startWhep(s,video,state,entry){
 
 function setPanelStatus(state,text,status){if(!state)return;state.textContent=text;state.classList.remove('status-live','status-connecting','status-waiting','status-recovering','status-error','status-disconnected');if(status)state.classList.add('status-'+status)}
 function trackVideoState(video,state){let hasPlayed=false;video.addEventListener('playing',()=>{hasPlayed=true;setPanelStatus(state,'● EN VIVO','live')});video.addEventListener('waiting',()=>{setPanelStatus(state,hasPlayed?'● RECUPERANDO SEÑAL':'● CONECTANDO',hasPlayed?'recovering':'connecting')});video.addEventListener('stalled',()=>{setPanelStatus(state,hasPlayed?'● RECUPERANDO SEÑAL':'● CONECTANDO',hasPlayed?'recovering':'connecting')});video.addEventListener('error',()=>setPanelStatus(state,'● ERROR DE FUENTE','error'))}
+function startWhepWatchdog(s,entry){
+ let lastFrames=null,lastTime=null,lastProgress=Date.now(),busy=false;
+ entry.watchdogTimer=setInterval(async()=>{
+  if(busy||players.get(s.id)!==entry)return;
+  busy=true;
+  try{
+   const video=entry.video,pc=entry.peerConnection;
+   if(entry.hasPlayed&&video.paused&&!entry.whepError&&pc?.connectionState==='connected'){lastProgress=Date.now();return;}
+   let frames=null;
+   try{const stats=await pc?.getStats();stats?.forEach(report=>{if(report.type==='inbound-rtp'&&(report.kind==='video'||report.mediaType==='video')&&Number.isFinite(report.framesDecoded))frames=(frames??0)+report.framesDecoded;});}catch{}
+   if(players.get(s.id)!==entry)return;
+   const now=Date.now(),current=video.currentTime;
+   if(!entry.whepError&&pc?.connectionState!=='failed'&&pc?.connectionState!=='disconnected'&&((frames!==null&&(lastFrames===null||frames>lastFrames))||(frames===null&&video.readyState>=2&&lastTime!==null&&current>lastTime+0.15)))lastProgress=now;
+   lastFrames=frames;lastTime=current;
+   if(now-lastProgress<30000)return;
+   const card=dashboard.querySelector('[data-id="'+s.id+'"]'),wrap=card?.querySelector('.player-wrap');
+   if(!wrap)return;
+   startPlayer(s,wrap,card);
+   toast('Reconectando Ledrium: '+s.name);
+  }finally{busy=false;}
+ },5000);
+}
 function startVideoWatchdog(entry,state){
  let lastTime=entry.video.currentTime||0,stalledSince=0,recoveryAt=0;
  entry.watchdogTimer=setInterval(()=>{
@@ -243,9 +266,9 @@ function startPlayer(s,wrap,card,options={}){
  }
  if(kind==='whep'){
   const video=document.createElement('video');video.controls=true;video.autoplay=true;video.playsInline=true;video.muted=s.muted;trackVideoState(video,state);wrap.append(video);
-  const entry={id:s.id,video};players.set(s.id,entry);startVideoWatchdog(entry,state);
+  const entry={id:s.id,video};players.set(s.id,entry);video.addEventListener('playing',()=>{entry.hasPlayed=true});startWhepWatchdog(s,entry);
   video.addEventListener('volumechange',()=>{const nowMuted=video.muted;if(s.muted!==nowMuted){s.muted=nowMuted;save();updateMuteButton(s,card)}});
-  startWhep(s,video,state,entry).catch(error=>{if(players.get(s.id)===entry){destroyPlayer(s.id);setPanelStatus(state,'● ERROR WHEP','error');toast('No se pudo abrir '+s.name+': '+error.message)}});
+  startWhep(s,video,state,entry).catch(error=>{if(players.get(s.id)===entry){entry.whepError=true;entry.peerConnection?.close();setPanelStatus(state,'● ERROR WHEP · REINTENTO AUTOMÁTICO','recovering')}});
   return;
  }
  const useProxy=options.useProxy===true;
