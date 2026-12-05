@@ -10,7 +10,7 @@ function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearT
 function id(){return 'p'+Math.random().toString(36).slice(2,10)}
 function youtubeId(url){try{const u=new URL(url);if(u.hostname.includes('youtu.be'))return u.pathname.slice(1).split('/')[0];if(u.hostname.includes('youtube.com')||u.hostname.includes('youtube-nocookie.com')){if(u.pathname==='/watch')return u.searchParams.get('v');const m=u.pathname.match(/\/(?:embed|live|shorts)\/([^/?]+)/);return m?.[1]||null}}catch{}return null}
 function classify(url){if(youtubeId(url))return'youtube';if(/\/api\/stream\/whep\/[a-z0-9_-]+(?:\?|$)/i.test(url))return'whep';if(/\.m3u8?(?:$|[?#])/i.test(url))return'hls';if(/\.ts(?:$|[?#])/i.test(url))return'mpegts';return'video'}
-function save(){localStorage.setItem(STORE,JSON.stringify(streams.map(({id,name,url,size,tall,muted,capture})=>({id,name,url,size,tall,muted,capture:Boolean(capture)}))));}
+function save(){localStorage.setItem(STORE,JSON.stringify(streams.map(({id,name,url,size,tall,muted,capture,crop})=>({id,name,url,size,tall,muted,capture:Boolean(capture),crop}))));}
 function load(){try{streams=JSON.parse(localStorage.getItem(STORE)||'[]').slice(0,6)}catch{streams=[]}render()}
 function addStream(name,url){if(streams.length>=6){toast('Máximo de 6 paneles');return}if(!url||!/^https?:\/\//i.test(url)){toast('Introduce una URL válida (http o https)');return}streams.push({id:id(),name:name.trim()||'Transmisión '+(streams.length+1),url,size:'medium',tall:false,muted:true});save();render();toast('Panel agregado')}
 function removeStream(pid){destroyPlayer(pid);const card=dashboard.querySelector('[data-id="'+pid+'"]');card?.querySelector('.player-wrap')?.replaceChildren();streams=streams.filter(s=>s.id!==pid);save();render();toast('Panel cerrado y transmisión detenida')}
@@ -20,7 +20,7 @@ function destroyPlayer(pid){const p=players.get(pid);if(p){try{if(p.watchdogTime
 function render(){const liveNodes=new Map();for(const s of streams){const oldWrap=dashboard.querySelector('[data-id=\"'+s.id+'\"] .player-wrap');if(oldWrap&&players.has(s.id)&&oldWrap.childNodes.length)liveNodes.set(s.id,Array.from(oldWrap.childNodes));}dashboard.innerHTML='';const n=streams.length,cols=n>=5?3:n>=3?2:n||1,rows=Math.max(1,Math.ceil(n/cols));dashboard.className='dashboard panels-'+n;dashboard.style.height=n?'calc(100vh - 235px)':'auto';dashboard.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';dashboard.style.gridTemplateRows=n?'repeat('+rows+',minmax(0,1fr))':'none';countEl.textContent=streams.length+' / 6 PANELES';emptyState.hidden=streams.length>0;for(const s of streams){const card=document.createElement('article');card.className='panel '+(s.fit==='fill'?'fit-fill ':s.fit==='contain'?'fit-contain ':'')+(s.size==='small'?'small':s.size==='wide'?'wide':s.size==='full'?'full':'')+(s.tall?' tall':'');card.dataset.id=s.id;card.draggable=editMode;
 const head=document.createElement('div');head.className='panel-head';head.innerHTML='<span class="panel-name"></span><span class="panel-state">● LISTO</span><div class="panel-tools"></div>';head.querySelector('.panel-name').textContent=s.name;
 const tools=head.querySelector('.panel-tools');const addTool=(label,title,fn)=>{const b=document.createElement('button');b.className='icon-button';b.textContent=label;b.title=title;b.onclick=fn;tools.append(b)};
-addTool('↻','Recargar transmisión',()=>{startPlayer(s,wrap,card);toast('Recargando '+s.name)});addTool(s.muted?'🔇':'🔊','Activar o silenciar audio',()=>toggleMute(s));addTool(s.fit==='fill'?'▧':'◫',s.fit==='fill'?'Ajuste individual: Llenar sin deformar':'Ajuste individual: Proporcional',e=>togglePanelFit(s,card,e.currentTarget));addTool('⛶','Maximizar panel',()=>maximize(card));addTool('×','Quitar panel',()=>removeStream(s.id));
+addTool('↻','Recargar transmisión',()=>{startPlayer(s,wrap,card);toast('Recargando '+s.name)});addTool(s.muted?'🔇':'🔊','Activar o silenciar audio',()=>toggleMute(s));addTool(s.fit==='fill'?'▧':'◫',s.fit==='fill'?'Ajuste individual: Llenar sin deformar':'Ajuste individual: Proporcional',e=>togglePanelFit(s,card,e.currentTarget));if(s.capture)addTool('⌗','Recortar área de captura',()=>openCaptureCrop(s));addTool('⛶','Maximizar panel',()=>maximize(card));addTool('×','Quitar panel',()=>removeStream(s.id));
 const wrap=document.createElement('div');wrap.className='player-wrap';wrap.id='player-'+s.id;const placeholder=document.createElement('div');placeholder.className='placeholder';placeholder.innerHTML='<b>▶</b>Presiona reproducir para iniciar';const play=document.createElement('button');play.className='button primary';play.textContent='▶ Reproducir';play.onclick=()=>startPlayer(s,wrap,card);placeholder.append(document.createElement('br'),play);wrap.append(placeholder);if(liveNodes.has(s.id)){wrap.innerHTML='';liveNodes.get(s.id).forEach(node=>wrap.append(node));}
 const foot=document.createElement('div');foot.className='panel-foot';const type=s.capture?'CAPTURA':classify(s.url).toUpperCase();const urlText=document.createElement('span');urlText.textContent=s.capture?'VENTANA / PANTALLA':type+' · '+(new URL(s.url).hostname);const change=document.createElement('button');change.textContent='Cambiar fuente';change.onclick=()=>changeSource(s);foot.append(urlText,change);card.append(head,wrap,foot);dashboard.append(card);
 card.addEventListener('dragstart',e=>{if(!editMode){e.preventDefault();return}card.classList.add('dragging');e.dataTransfer.setData('text/plain',s.id)});card.addEventListener('dragend',()=>card.classList.remove('dragging'));card.addEventListener('dragover',e=>{if(editMode)e.preventDefault()});card.addEventListener('drop',e=>{if(!editMode)return;e.preventDefault();const from=e.dataTransfer.getData('text/plain'),to=s.id;const a=streams.findIndex(x=>x.id===from),b=streams.findIndex(x=>x.id===to);if(a<0||b<0)return;const [m]=streams.splice(a,1);streams.splice(b,0,m);const dragged=dashboard.querySelector('[data-id="'+from+'"]');const target=dashboard.querySelector('[data-id="'+to+'"]');if(dragged&&target){const rect=target.getBoundingClientRect();if(e.clientY>rect.top+rect.height/2)target.after(dragged);else target.before(dragged)}save()});
@@ -120,10 +120,43 @@ const IPTV_MODE_STORE='multivista-iptv-routes-v1';
 function getIptvRouteMemory(){try{return JSON.parse(localStorage.getItem(IPTV_MODE_STORE)||'{}')}catch{return {}}}
 function rememberIptvMode(url,mode){const data=getIptvRouteMemory();data[url]=mode;try{localStorage.setItem(IPTV_MODE_STORE,JSON.stringify(data))}catch{}}
 function getIptvProxyUrl(url){return IPTV_PROXY_BASE+'/iptv?url='+encodeURIComponent(url)}
+function applyCaptureCrop(s,video){
+ const c=s.crop;
+ if(!c){video.style.removeProperty('width');video.style.removeProperty('height');video.style.removeProperty('left');video.style.removeProperty('top');video.style.removeProperty('object-fit');return;}
+ video.style.setProperty('width',(100/c.w)+'%','important');
+ video.style.setProperty('height',(100/c.h)+'%','important');
+ video.style.setProperty('left',(-100*c.x/c.w)+'%','important');
+ video.style.setProperty('top',(-100*c.y/c.h)+'%','important');
+ video.style.setProperty('object-fit','fill','important');
+}
+function openCaptureCrop(s){
+ const video=players.get(s.id)?.video;
+ if(!video?.videoWidth){toast('Inicia la captura antes de recortar');return;}
+ const dialog=document.createElement('dialog');dialog.className='dialog';dialog.style.width='min(850px,94vw)';
+ const title=document.createElement('h2');title.textContent='Seleccionar área de captura';
+ const hint=document.createElement('p');hint.textContent='Arrastra sobre la imagen para seleccionar el área. Puedes repetir la selección.';
+ const stage=document.createElement('div');stage.style.cssText='position:relative;width:100%;margin:12px 0;touch-action:none;overflow:hidden;cursor:crosshair';
+ const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.style.cssText='display:block;width:100%;height:auto;max-height:55vh;object-fit:fill';
+ canvas.getContext('2d').drawImage(video,0,0);
+ const selection=document.createElement('div');selection.style.cssText='position:absolute;border:2px dashed #39c889;box-shadow:0 0 0 9999px #0008;pointer-events:none;box-sizing:border-box';
+ stage.append(canvas,selection);
+ let crop=s.crop?{...s.crop}:{x:0,y:0,w:1,h:1},anchor=null;
+ const draw=()=>{Object.assign(selection.style,{left:crop.x*100+'%',top:crop.y*100+'%',width:crop.w*100+'%',height:crop.h*100+'%'})};
+ const point=e=>{const b=stage.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y:Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))}};
+ stage.onpointerdown=e=>{anchor=point(e);stage.setPointerCapture(e.pointerId)};
+ stage.onpointermove=e=>{if(!anchor)return;const p=point(e);crop={x:Math.min(anchor.x,p.x),y:Math.min(anchor.y,p.y),w:Math.abs(p.x-anchor.x),h:Math.abs(p.y-anchor.y)};draw()};
+ stage.onpointerup=stage.onpointercancel=()=>{anchor=null};
+ const actions=document.createElement('div');actions.className='dialog-actions';
+ const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='button secondary';b.textContent=label;b.onclick=fn;actions.append(b)};
+ button('Cancelar',()=>dialog.close());
+ button('Restablecer',()=>{delete s.crop;applyCaptureCrop(s,video);save();dialog.close()});
+ button('Aplicar recorte',()=>{if(crop.w<0.03||crop.h<0.03){toast('Selecciona un área mayor');return;}s.crop=crop;applyCaptureCrop(s,video);save();dialog.close()});
+ dialog.append(title,hint,stage,actions);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});draw();dialog.showModal();
+}
 function attachCaptureStream(s,wrap,state,card,stream){
  const video=document.createElement('video');
  video.autoplay=true;video.playsInline=true;video.controls=true;video.muted=s.muted;
- video.srcObject=stream;wrap.replaceChildren(video);
+ video.srcObject=stream;wrap.replaceChildren(video);applyCaptureCrop(s,video);
  const entry={video,captureStream:stream};players.set(s.id,entry);
  video.play().catch(()=>{});
  // Vigila el elemento de reproducción y lo reanuda si el navegador lo pausa,
