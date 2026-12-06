@@ -1,4 +1,16 @@
 # Multivista 1.1.0
+
+[![Versión](https://img.shields.io/badge/Versi%C3%B3n-1.1.0-blue?style=flat-square)](https://github.com/xDraker/multivista)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Frontend-222222?style=flat-square&logo=github)](https://xdraker.github.io/multivista/)
+[![Render](https://img.shields.io/badge/Render-Proxy-46E3B7?style=flat-square&logo=render&logoColor=black)](https://render.com/)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![YouTube](https://img.shields.io/badge/YouTube-Live-FF0000?style=flat-square&logo=youtube)
+![IPTV](https://img.shields.io/badge/IPTV-HLS%20%2F%20MPEG--TS-0078D4?style=flat-square)
+![Ledrium](https://img.shields.io/badge/Ledrium-WebRTC%20%2F%20WHEP-6F42C1?style=flat-square)
+![Captura](https://img.shields.io/badge/Captura-%C3%81rea%20personalizada-16834F?style=flat-square)
+![SHOA](https://img.shields.io/badge/Reloj-SHOA%20NTP-005A9C?style=flat-square)
+![Paneles](https://img.shields.io/badge/Paneles-Hasta%206-555555?style=flat-square)
+
 Dashboard web para visualizar entre 4 y 6 fuentes de vídeo en una distribución configurable.
 
 ## Fuentes compatibles
