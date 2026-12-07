@@ -21,7 +21,7 @@ http.createServer(async(req,res)=>{
  const u=new URL(req.url,'http://localhost');
  if(u.pathname==='/healthz')return res.end(JSON.stringify({ok:true}));
  const h=u.searchParams.get('handle')?.toLowerCase();
- if(req.method!=='GET'||u.pathname!=='/api/youtube/live'||h!=='vicunaconalameda'){res.statusCode=400;return res.end(JSON.stringify({error:'Unsupported camera in test'}));}
+ if(req.method!=='GET'||u.pathname!=='/api/youtube/live'||!['vicunaconalameda','sclskylinelive'].includes(h)){res.statusCode=400;return res.end(JSON.stringify({error:'Unsupported camera in test'}));}
  if(cache.has(h)&&Date.now()-cache.get(h).at<300000)return res.end(JSON.stringify(cache.get(h).data));
  if(!pending.has(h))pending.set(h,resolve(h).then(data=>({data,at:Date.now()})).catch(e=>({data:{status:'unverified',error:e.message,checkedAt:new Date().toISOString()},at:Date.now()})).then(v=>{cache.set(h,v);return v;}).finally(()=>pending.delete(h)));
  const v=await pending.get(h);res.end(JSON.stringify(v.data));
