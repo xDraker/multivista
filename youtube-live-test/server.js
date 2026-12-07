@@ -1,20 +1,37 @@
 'use strict';
 const http=require('node:http');
 const cache=new Map(), pending=new Map();
+const channels=new Map(), current=new Map(), nextSearch=new Map();
+async function api(resource,params){
+ const key=process.env.YOUTUBE_API_KEY;
+ if(!key)throw Error('YOUTUBE_API_KEY not configured');
+ const u=new URL('https://www.googleapis.com/youtube/v3/'+resource);
+ for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);
+ u.searchParams.set('key',key);
+ const r=await fetch(u,{signal:AbortSignal.timeout(15000)}).catch(()=>{throw Error('YouTube API network error');});
+ if(!r.ok)throw Error('YouTube API HTTP '+r.status);
+ return r.json();
+}
 async function resolve(handle){
- const url='https://www.youtube.com/@'+handle+'/live';
- const r=await fetch(url,{redirect:'follow',signal:AbortSignal.timeout(15000),headers:{'User-Agent':'Mozilla/5.0','Accept-Language':'en-US,en;q=0.9'}});
- if(!r.ok)throw Error('YouTube HTTP '+r.status);
- const html=await r.text();
- const marker=html.match(/(?:var\s+)?ytInitialPlayerResponse\s*=\s*/);
- if(!marker)throw Error('Player metadata unavailable');
- const start=marker.index+marker[0].length;
- let depth=0,quoted=false,escaped=false,end=start;
- for(;end<html.length;end++){const c=html[end];if(quoted){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')quoted=false;}else if(c==='"')quoted=true;else if(c==='{')depth++;else if(c==='}'&&--depth===0){end++;break;}}
- const p=JSON.parse(html.slice(start,end)),d=p.videoDetails,b=p.microformat?.playerMicroformatRenderer?.liveBroadcastDetails;
- if(p.playabilityStatus?.status!=='OK'||!d?.videoId||!d.isLive||b?.isLiveNow!==true||b?.endTimestamp)return {status:'unverified',error:'No verified playable live stream',diagnostics:{playability:p.playabilityStatus?.status??null,reason:p.playabilityStatus?.reason??null,videoId:d?.videoId??null,channelId:d?.channelId??null,title:d?.title??null,isLive:d?.isLive??null,isLiveContent:d?.isLiveContent??null,isLiveNow:b?.isLiveNow??null,endTimestamp:b?.endTimestamp??null},checkedAt:new Date().toISOString()};
- if(!/^[\w-]{11}$/.test(d.videoId))throw Error('Invalid video ID');
- return {status:'live',videoId:d.videoId,channelId:d.channelId,title:d.title,checkedAt:new Date().toISOString()};
+ let channelId=channels.get(handle);
+ if(!channelId){
+ const c=await api('channels',{part:'id',forHandle:'@'+handle});
+ channelId=c.items?.[0]?.id;
+ if(!channelId)throw Error('Channel not found');
+ channels.set(handle,channelId);
+ }
+ async function verify(id){
+ const v=await api('videos',{part:'snippet,status,liveStreamingDetails',id});
+ const d=v.items?.[0];
+ if(d?.snippet?.channelId===channelId&&d.snippet.liveBroadcastContent==='live'&&d.status?.embeddable===true&&d.liveStreamingDetails?.actualStartTime&&!d.liveStreamingDetails?.actualEndTime)return {status:'live',videoId:id,channelId,title:d.snippet.title,checkedAt:new Date().toISOString()};
+ }
+ const old=current.get(handle);
+ if(old){const v=await verify(old);if(v)return v;current.delete(handle);}
+ if(Date.now()<(nextSearch.get(handle)||0))return {status:'waiting',channelId,checkedAt:new Date().toISOString()};
+ nextSearch.set(handle,Date.now()+3600000);
+ const s=await api('search',{part:'snippet',channelId,eventType:'live',type:'video',maxResults:'5'});
+ for(const item of s.items||[]){const id=item.id?.videoId;if(!id)continue;const v=await verify(id);if(v){current.set(handle,id);return v;}}
+ return {status:'waiting',channelId,checkedAt:new Date().toISOString()};
 }
 http.createServer(async(req,res)=>{
  res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
