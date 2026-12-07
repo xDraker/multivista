@@ -12,7 +12,7 @@ async function resolve(handle){
  let depth=0,quoted=false,escaped=false,end=start;
  for(;end<html.length;end++){const c=html[end];if(quoted){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')quoted=false;}else if(c==='"')quoted=true;else if(c==='{')depth++;else if(c==='}'&&--depth===0){end++;break;}}
  const p=JSON.parse(html.slice(start,end)),d=p.videoDetails,b=p.microformat?.playerMicroformatRenderer?.liveBroadcastDetails;
- if(p.playabilityStatus?.status!=='OK'||!d?.videoId||!d.isLive||b?.isLiveNow!==true||b?.endTimestamp)throw Error('No verified playable live stream');
+ if(p.playabilityStatus?.status!=='OK'||!d?.videoId||!d.isLive||b?.isLiveNow!==true||b?.endTimestamp)return {status:'unverified',error:'No verified playable live stream',diagnostics:{playability:p.playabilityStatus?.status??null,reason:p.playabilityStatus?.reason??null,videoId:d?.videoId??null,channelId:d?.channelId??null,title:d?.title??null,isLive:d?.isLive??null,isLiveContent:d?.isLiveContent??null,isLiveNow:b?.isLiveNow??null,endTimestamp:b?.endTimestamp??null},checkedAt:new Date().toISOString()};
  if(!/^[\w-]{11}$/.test(d.videoId))throw Error('Invalid video ID');
  return {status:'live',videoId:d.videoId,channelId:d.channelId,title:d.title,checkedAt:new Date().toISOString()};
 }
