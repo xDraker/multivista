@@ -12,15 +12,21 @@ function youtubeId(url){try{const u=new URL(url);if(u.hostname.includes('youtu.b
 const LIVE_RESOLVER='https://multivista-youtube-live-test.onrender.com/api/youtube/live';
 function liveHandle(url){try{const u=new URL(url);return ['youtube.com','www.youtube.com','m.youtube.com'].includes(u.hostname)?u.pathname.match(/^\/@([a-z0-9_.-]+)\/live\/?$/i)?.[1]?.toLowerCase()||null:null}catch{return null}}
 function migrateLive(s){if(s.capture)return;const v=youtubeId(s.url);if(['MSlsdeg_aXU','h-IxRrsNA0o'].includes(v))s.url='https://www.youtube.com/@vicunaconalameda/live';if(v==='_Nrt155MExU')s.url='https://www.youtube.com/@SCLSkylineLive/live'}
+const LIVE_DAILY=86400000,LIVE_RETRY=300000;
 function watchLive(s,entry){
- let busy=false;const poll=async()=>{if(busy||players.get(s.id)!==entry)return;busy=true;
- try{const r=await fetch(LIVE_RESOLVER+'?handle='+encodeURIComponent(liveHandle(s.url)),{cache:'no-store',signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(players.get(s.id)!==entry)return;
+ let busy=false;
+ const schedule=ms=>{if(players.get(s.id)!==entry)return;clearTimeout(entry.refreshTimer);entry.refreshTimer=setTimeout(poll,ms)};
+ const poll=async()=>{if(busy||players.get(s.id)!==entry)return;busy=true;clearTimeout(entry.refreshTimer);let delay=LIVE_RETRY;
+ try{const r=await fetch(LIVE_RESOLVER+'?handle='+encodeURIComponent(liveHandle(s.url)),{cache:'no-store',signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(players.get(s.id)!==entry)return;
  const card=dashboard.querySelector('[data-id="'+s.id+'"]'),wrap=card?.querySelector('.player-wrap'),state=card?.querySelector('.panel-state');
- if(d.status==='live'&&/^[\w-]{11}$/.test(d.videoId)){if(entry.liveId!==d.videoId&&wrap)startPlayer(s,wrap,card,{resolvedId:d.videoId});}
- else if(d.status==='waiting'){if(entry.liveId&&wrap)startPlayer(s,wrap,card,{waitOnly:true});else setPanelStatus(state,'● SIN DIRECTO · ESPERANDO','waiting');}
+ if(d.status==='live'&&/^[\w-]{11}$/.test(d.videoId)){
+ if(entry.liveId!==d.videoId&&wrap){startPlayer(s,wrap,card,{resolvedId:d.videoId});return;}
+ delay=entry.liveFailed?LIVE_RETRY:LIVE_DAILY;
+ }else if(d.status==='waiting'){if(entry.liveId&&wrap){startPlayer(s,wrap,card,{waitOnly:true});return;}setPanelStatus(state,'● SIN DIRECTO · ESPERANDO','waiting');}
  else throw Error('Unverified');
- }catch{if(players.get(s.id)===entry&&!entry.liveId)setPanelStatus(dashboard.querySelector('[data-id="'+s.id+'"] .panel-state'),'● CONSULTA NO DISPONIBLE · REINTENTANDO','recovering');}finally{busy=false}};
- entry.livePoll=poll;entry.refreshTimer=setInterval(poll,300000);if(!entry.liveId&&!entry.waitOnly)poll();
+ }catch{if(players.get(s.id)===entry&&!entry.liveId)setPanelStatus(dashboard.querySelector('[data-id="'+s.id+'"] .panel-state'),'● CONSULTA NO DISPONIBLE · REINTENTANDO','recovering');}finally{busy=false;schedule(delay)}};
+ entry.livePoll=()=>{entry.liveFailed=true;poll()};
+ if(!entry.liveId&&!entry.waitOnly)poll();else schedule(entry.liveId?LIVE_DAILY:LIVE_RETRY);
 }
 function classify(url){if(liveHandle(url)||youtubeId(url))return'youtube';if(/\/api\/stream\/whep\/[a-z0-9_-]+(?:\?|$)/i.test(url))return'whep';if(/\.m3u8?(?:$|[?#])/i.test(url))return'hls';if(/\.ts(?:$|[?#])/i.test(url))return'mpegts';return'video'}
 function save(){localStorage.setItem(STORE,JSON.stringify(streams.map(({id,name,url,size,tall,muted,capture,crop})=>({id,name,url,size,tall,muted,capture:Boolean(capture),crop}))));}
@@ -270,7 +276,7 @@ function startPlayer(s,wrap,card,options={}){
       }catch(error){console.warn('[Multivista] YouTube watchdog:',error);}
      },5000);
     },
-    onStateChange:e=>{if(players.get(s.id)!==entry)return;setPanelStatus(state,e.data===1?'● EN VIVO / REPRODUCIENDO':e.data===3?'● CARGANDO':e.data===0?'● FINALIZADO':'● YOUTUBE',e.data===1?'live':e.data===3?'connecting':'waiting');if(e.data===0)entry.livePoll?.()},
+    onStateChange:e=>{if(players.get(s.id)!==entry)return;setPanelStatus(state,e.data===1?'● EN VIVO / REPRODUCIENDO':e.data===3?'● CARGANDO':e.data===0?'● FINALIZADO':'● YOUTUBE',e.data===1?'live':e.data===3?'connecting':'waiting');if(e.data===1)entry.liveFailed=false;if(e.data===0)entry.livePoll?.()},
     onError:()=>{if(players.get(s.id)!==entry)return;setPanelStatus(state,'● NO DISPONIBLE','error');entry.livePoll?.();toast('YouTube no permite reproducir este vídeo incrustado')}
    }});
   };
