@@ -32,6 +32,14 @@ body.cof-enabled.browser-fullscreen #cofPanel{display:block}
 body.browser-fullscreen.cof-enabled.cof-integrated #cofIntegratedClock{display:block}
 body.browser-fullscreen.cof-enabled.cof-integrated #shoaClock{display:none!important}
 #cofIntegratedClock .shoa-clock-time{font-size:34px}
+</style><style>
+body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel{background:transparent;border-color:transparent;box-shadow:none;text-shadow:0 2px 5px #000e}
+body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel .cof-range,body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel .cof-next{color:#f4f8ff}
+body.browser-fullscreen.cof-enabled.cof-panel-ready #cofPanel,body.browser-fullscreen.cof-enabled.cof-panel-ready #shoaClock{display:none!important}
+#cofGridCard{display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:auto;padding:12px;color:#edf3fb;background:#0c1320;border-radius:8px;text-align:left}
+#cofGridCard .cof-heading{margin-bottom:8px}#cofGridCard section{padding:6px 0;border-top:1px solid #26344a}#cofGridCard .cof-grid-clock{text-align:center;margin-bottom:8px}
+body.cof-panel-ready #dashboard{grid-template-columns:repeat(var(--cof-cols),minmax(0,1fr))!important;grid-template-rows:repeat(var(--cof-rows),minmax(0,1fr))!important}
+body.cof-panel-ready #dashboard>.panel{grid-column:auto!important;grid-row:auto!important}
 </style></head>
 <body>
   <header class="topbar">
@@ -204,10 +212,20 @@ body.browser-fullscreen.cof-enabled.cof-integrated #shoaClock{display:none!impor
 <script>
 (() => {
  const key='multivista-cof-presentation', buttons=['cofPresentation','f11CofPresentation'].map(id=>document.getElementById(id));
- let integrated=false;try{integrated=localStorage.getItem(key)==='integrated'}catch{}
- function apply(){document.body.classList.toggle('cof-integrated',integrated);for(const b of buttons){b.textContent='Presentación COF: '+(integrated?'Integrado con SHOA':'Separado');b.setAttribute('aria-pressed',String(integrated));}}
- for(const b of buttons)b.addEventListener('click',()=>{integrated=!integrated;try{localStorage.setItem(key,integrated?'integrated':'separate')}catch{}apply()});
- apply();
+ const dashboard=document.getElementById('dashboard'), source=document.getElementById('cofPanel');
+ const modes=['separate','integrated','panel'], labels=['Separado','Integrado con SHOA','Panel adicional'];
+ let mode='separate';try{const v=localStorage.getItem(key);if(modes.includes(v))mode=v}catch{}
+ let card=null;
+ function sync(){if(!card||!card.isConnected)return;card.querySelector('.cof-grid-time').textContent=document.getElementById('cofClockTime').textContent;card.querySelector('.cof-grid-date').textContent=document.getElementById('cofClockDate').textContent;card.querySelector('.cof-sync').textContent=source.querySelector('.cof-sync').textContent;for(const sel of ['.cof-current','.cof-range','.cof-count','.cof-next']){const a=source.querySelectorAll(sel),b=card.querySelectorAll(sel);a.forEach((el,i)=>{b[i].textContent=el.textContent;b[i].classList.toggle('cof-soon',el.classList.contains('cof-soon'))})}}
+ function apply(){const body=document.body, panels=Array.from(dashboard.children).filter(el=>el.matches('.panel')&&el.id!=='cofGridCard');const n=panels.length;
+ const ready=mode==='panel'&&body.classList.contains('browser-fullscreen')&&body.classList.contains('cof-enabled')&&n<6&&!panels.some(el=>el.matches('.wide,.full,.tall,.small'));
+ const integrated=mode==='integrated'||(mode==='panel'&&!ready);if(body.classList.contains('cof-panel-ready')!==ready)body.classList.toggle('cof-panel-ready',ready);if(body.classList.contains('cof-integrated')!==integrated)body.classList.toggle('cof-integrated',integrated);
+ if(ready){const total=n+1,cols=total>=5?3:total>=3?2:total;dashboard.style.setProperty('--cof-cols',cols);dashboard.style.setProperty('--cof-rows',Math.ceil(total/cols));if(!card||!card.isConnected){card=document.createElement('article');card.id='cofGridCard';card.className='panel';card.innerHTML='<div class="cof-grid-clock"><div class="shoa-clock-time cof-grid-time"></div><div class="shoa-clock-date cof-grid-date"></div></div>'+source.querySelector('.cof-heading').outerHTML+Array.from(source.querySelectorAll('section')).map(el=>el.outerHTML).join('');dashboard.append(card);}sync();}
+ else if(card){card.remove();card=null;}
+ for(const b of buttons)b.textContent='Presentación COF: '+labels[modes.indexOf(mode)]+(mode==='panel'&&body.classList.contains('browser-fullscreen')&&body.classList.contains('cof-enabled')&&!ready?' (flotante por falta de espacio)':'');
+ }
+ for(const b of buttons)b.addEventListener('click',()=>{mode=modes[(modes.indexOf(mode)+1)%modes.length];try{localStorage.setItem(key,mode)}catch{}apply()});
+ new MutationObserver(apply).observe(dashboard,{childList:true});new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']});setInterval(sync,250);apply();
 })();
 </script></body>
 </html>
