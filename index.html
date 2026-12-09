@@ -27,12 +27,17 @@ body.cof-enabled.browser-fullscreen #cofPanel{display:block}
 <style>
 #f11OptionsWrap,#f11DoneBtn{display:none}body.browser-fullscreen #f11OptionsWrap{display:block;position:relative;z-index:11001}#f11Options:not([hidden]){display:flex!important;position:fixed;top:48px;left:50%;right:auto;transform:translateX(-50%);min-width:240px;z-index:11002;flex-direction:column;gap:5px}#f11Options[hidden]{display:none!important}body.browser-fullscreen.f11-layout-edit #f11DoneBtn{display:inline-flex!important;position:fixed;top:50px;left:50%;transform:translateX(-50%);z-index:11003}.f11-resize{display:none;position:absolute;right:0;bottom:0;width:26px;height:26px;background:#39c889;color:#062316;border:0;border-radius:5px;cursor:nwse-resize;font-size:20px}body.f11-layout-edit #shoaClock,body.f11-layout-edit #cofPanel{pointer-events:auto;touch-action:none;cursor:move;outline:2px dashed #39c889;user-select:none}body.f11-layout-edit .f11-resize{display:block}body.f11-layout-edit #shoaClock{background:#0c1320d9}
 </style>
-</head>
+<style>
+#cofIntegratedClock{display:none;text-align:center;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #26344a}
+body.browser-fullscreen.cof-enabled.cof-integrated #cofIntegratedClock{display:block}
+body.browser-fullscreen.cof-enabled.cof-integrated #shoaClock{display:none!important}
+#cofIntegratedClock .shoa-clock-time{font-size:34px}
+</style></head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-mark"><img src="assets/multivista-icon.svg" alt="" width="34" height="34" style="width:100%;height:100%;display:block"></span><span>MULTIVISTA <span class="brand-by">by xDraker</span> | Osvaldo C.<small>LIVE STREAM MONITOR</small></span></div>
     <div class="top-actions">
-      <div id="f11OptionsWrap"><button id="f11OptionsBtn" class="button secondary" type="button" aria-expanded="false" aria-controls="f11Options">⚙ Opciones</button><div id="f11Options" class="toolbar-menu" hidden><button id="f11ClockBtn" class="button secondary" type="button">Reloj SHOA</button><button id="f11CofBtn" class="button secondary" type="button">Modo COF</button><button id="f11EditBtn" class="button secondary" type="button" aria-pressed="false">✥ Editar posición y tamaño</button><button id="f11ResetBtn" class="button secondary" type="button">Restablecer posiciones y tamaños</button></div></div><button id="f11DoneBtn" class="button secondary" type="button">✓ Terminar edición</button>
+      <div id="f11OptionsWrap"><button id="f11OptionsBtn" class="button secondary" type="button" aria-expanded="false" aria-controls="f11Options">⚙ Opciones</button><div id="f11Options" class="toolbar-menu" hidden><button id="f11ClockBtn" class="button secondary" type="button">Reloj SHOA</button><button id="f11CofBtn" class="button secondary" type="button">Modo COF</button><button id="f11CofPresentation" class="button secondary" type="button">COF: Separado</button><button id="f11EditBtn" class="button secondary" type="button" aria-pressed="false">✥ Editar posición y tamaño</button><button id="f11ResetBtn" class="button secondary" type="button">Restablecer posiciones y tamaños</button></div></div><button id="f11DoneBtn" class="button secondary" type="button">✓ Terminar edición</button>
       <span id="streamCount" class="count">0 / 6 PANELES</span>
       <button id="fullscreenBtn" class="button secondary" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
       <button id="reloadPageBtn" class="button secondary" type="button" title="Recargar Multivista" aria-label="Recargar Multivista">↻</button>
@@ -71,6 +76,7 @@ body.cof-enabled.browser-fullscreen #cofPanel{display:block}
           <button id="optionsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="optionsMenu">⚙ Opciones ▾</button>
           <div class="toolbar-menu" id="optionsMenu" hidden>
             <button id="clockOptionBtn" class="button secondary" type="button" aria-pressed="true">Reloj SHOA: Activado</button>
+            <button id="cofPresentation" class="button secondary" type="button">COF: Separado</button>
             <button id="cofToggleBtn" class="button secondary" type="button" aria-pressed="false">Modo COF: Desactivado</button>
             <button id="fitModeBtn" class="button secondary" title="Alternar entre proporción original y llenar el panel sin deformar">▣ Ajuste: Proporcional</button>
             <button id="editBtn" class="button secondary">✥ Editar diseño</button>
@@ -98,7 +104,7 @@ body.cof-enabled.browser-fullscreen #cofPanel{display:block}
       <div class="dialog-actions"><button type="button" class="button secondary" id="cancelDialog">Cancelar</button><button class="button primary" type="submit">Agregar panel</button></div>
     </form>
   </dialog>
-  <aside id="cofPanel" aria-label="Franjas operacionales"><div class="cof-heading">MODO COF <span class="cof-sync"></span></div><section data-unit="u4"><div class="cof-unit">U4 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section><section data-unit="u1415"><div class="cof-unit">U14 / U15 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section></aside>
+  <aside id="cofPanel" aria-label="Franjas operacionales"><div id="cofIntegratedClock"><div id="cofClockTime" class="shoa-clock-time">--:--:--</div><div id="cofClockDate" class="shoa-clock-date"></div></div><div class="cof-heading">MODO COF <span class="cof-sync"></span></div><section data-unit="u4"><div class="cof-unit">U4 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section><section data-unit="u1415"><div class="cof-unit">U14 / U15 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section></aside>
   <div id="toast" class="toast" role="status"></div>
   <script src="js/cof.js?v=1"></script>
   <script>
@@ -155,6 +161,8 @@ body.cof-enabled.browser-fullscreen #cofPanel{display:block}
       dateNode.textContent = new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(date).toLocaleUpperCase('es-CL');
       statusNode.textContent = syncOk ? 'HORA OFICIAL · SHOA' : 'SIN SINCRONIZACIÓN SHOA';
       statusNode.classList.toggle('is-synced',syncOk);
+      document.getElementById('cofClockTime').textContent=timeNode.textContent;
+      document.getElementById('cofClockDate').textContent=dateNode.textContent;
       window.renderCOF?.(now,syncOk);
     }
     async function synchronizeClock() {
@@ -193,5 +201,13 @@ body.cof-enabled.browser-fullscreen #cofPanel{display:block}
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
   <script src="js/app.js?v=20261205-05"></script>
   <script src="js/f11-layout.js?v=1"></script>
-</body>
+<script>
+(() => {
+ const key='multivista-cof-presentation', buttons=['cofPresentation','f11CofPresentation'].map(id=>document.getElementById(id));
+ let integrated=false;try{integrated=localStorage.getItem(key)==='integrated'}catch{}
+ function apply(){document.body.classList.toggle('cof-integrated',integrated);for(const b of buttons){b.textContent='Presentación COF: '+(integrated?'Integrado con SHOA':'Separado');b.setAttribute('aria-pressed',String(integrated));}}
+ for(const b of buttons)b.addEventListener('click',()=>{integrated=!integrated;try{localStorage.setItem(key,integrated?'integrated':'separate')}catch{}apply()});
+ apply();
+})();
+</script></body>
 </html>
