@@ -379,3 +379,6 @@ body.light-mode .player-wrap iframe{background:#05080e}
 /* Ajuste de imagen independiente por panel */
 .panel.fit-contain .player-wrap video{object-fit:contain!important}
 .panel.fit-fill .player-wrap video{object-fit:cover!important}
+
+/* Aislar el vídeo ampliado por el recorte dentro de su área de reproducción. */
+.player-wrap{overflow:hidden;isolation:isolate;min-width:0}
