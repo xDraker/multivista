@@ -105,7 +105,14 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
 #cofPanel section[data-day-kind="0"] .cof-current,#cofGridCard section[data-day-kind="0"] .cof-current{color:#c5faff}
 #cofPanel section[data-day-kind="1"] .cof-current,#cofGridCard section[data-day-kind="1"] .cof-current{color:#ffff99}
 #cofPanel section[data-day-kind="2"] .cof-current,#cofGridCard section[data-day-kind="2"] .cof-current{color:#ffcc99}
-</style><style>.cof-weather-title{line-height:1.35;text-transform:none}</style></head>
+</style><style>.cof-weather-title{line-height:1.35;text-transform:none}</style><style>
+#cofPanel .cof-weather-status,#cofGridCard .cof-weather-status{display:none!important}
+#cofGridCard{overflow:hidden!important;container-type:size;justify-content:center;box-sizing:border-box}
+#cofGridCard .cof-grid-clock{margin-bottom:4px}
+#cofGridCard .cof-heading{margin-bottom:3px}
+#cofGridCard section{padding:3px 0}
+@container (max-height:340px){#cofGridCard .cof-grid-clock{gap:4px;margin-bottom:2px}#cofGridCard .cof-grid-time{font-size:clamp(12px,8cqh,28px)}#cofGridCard .cof-weather-now{font-size:clamp(12px,7cqh,24px)}#cofGridCard .cof-count{font-size:clamp(12px,7cqh,24px)}#cofGridCard .cof-heading,#cofGridCard .cof-unit,#cofGridCard .cof-current{font-size:clamp(8px,4cqh,12px)}#cofGridCard .cof-range,#cofGridCard .cof-next,#cofGridCard .cof-weather-title,#cofGridCard .cof-weather-condition,#cofGridCard .cof-weather-humidity,#cofGridCard .cof-grid-date,#cofGridCard .cof-clock-sync,#cofGridCard .cof-weather-values{font-size:clamp(7px,3.2cqh,10px)!important;line-height:1.15}#cofGridCard .cof-next{line-height:1.2}#cofGridCard section{padding:2px 0}}
+</style></head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-mark"><img src="assets/multivista-icon.svg" alt="" width="34" height="34" style="width:100%;height:100%;display:block"></span><span>MULTIVISTA <span class="brand-by">by xDraker</span> | Osvaldo C.<small>LIVE STREAM MONITOR</small></span></div>
