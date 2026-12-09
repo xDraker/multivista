@@ -1,3 +1,5 @@
+<a href="https://xdraker.github.io/multivista/"><img src="assets/multivista-logo.svg" alt="MULTIVISTA — Live Stream Monitor" width="330"></a>
+
 # Multivista 1.1.0
 
 [![Licencia AGPL v3](https://img.shields.io/badge/Licencia-AGPL--3.0--only-blue?style=flat-square)](LICENSE)
