@@ -41,12 +41,22 @@ body.browser-fullscreen.cof-enabled.cof-panel-ready #cofPanel,body.browser-fulls
 body.cof-panel-ready #dashboard{grid-template-columns:repeat(var(--cof-cols),minmax(0,1fr))!important;grid-template-rows:repeat(var(--cof-rows),minmax(0,1fr))!important}
 body.cof-panel-ready #dashboard>.panel{grid-column:auto!important;grid-row:auto!important}
 </style><style>body.browser-fullscreen #reloadPageBtn{display:none!important}</style>
-</head>
+<style>
+body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel{background:rgba(12,19,32,1);border-color:#34465a;box-shadow:0 3px 12px #0006}
+body.browser-fullscreen.cof-enabled.cof-integrated.cof-half #cofPanel{background:rgba(12,19,32,.5)}
+#cofPanel .cof-unit,#cofGridCard .cof-unit{color:#fb923c}
+#cofPanel .cof-heading,#cofGridCard .cof-heading{color:#7dd3fc}
+#cofPanel .cof-sync,#cofGridCard .cof-sync{color:#fbbf24}
+#cofPanel .cof-sync.is-synced,#cofGridCard .cof-sync.is-synced{color:#39c889}
+#cofPanel .cof-next:before,#cofGridCard .cof-next:before{color:#7dd3fc}
+body.cof-panel-ready #dashboard>#cofGridCard{grid-column:var(--cof-slot-col)!important;grid-row:var(--cof-slot-row)!important}
+#f11Options:not([hidden]){max-height:calc(100vh - 60px);overflow-y:auto}
+</style></head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-mark"><img src="assets/multivista-icon.svg" alt="" width="34" height="34" style="width:100%;height:100%;display:block"></span><span>MULTIVISTA <span class="brand-by">by xDraker</span> | Osvaldo C.<small>LIVE STREAM MONITOR</small></span></div>
     <div class="top-actions">
-      <div id="f11OptionsWrap"><button id="f11OptionsBtn" class="button secondary" type="button" aria-expanded="false" aria-controls="f11Options">⚙ Opciones</button><div id="f11Options" class="toolbar-menu" hidden><button id="f11ReloadBtn" class="button secondary" type="button">↻ Recargar Multivista</button><button id="f11ClockBtn" class="button secondary" type="button">Reloj SHOA</button><button id="f11CofBtn" class="button secondary" type="button">Modo COF</button><button id="f11CofPresentation" class="button secondary" type="button">COF: Separado</button><button id="f11EditBtn" class="button secondary" type="button" aria-pressed="false">✥ Editar posición y tamaño</button><button id="f11ResetBtn" class="button secondary" type="button">Restablecer posiciones y tamaños</button></div></div><button id="f11DoneBtn" class="button secondary" type="button">✓ Terminar edición</button>
+      <div id="f11OptionsWrap"><button id="f11OptionsBtn" class="button secondary" type="button" aria-expanded="false" aria-controls="f11Options">⚙ Opciones</button><div id="f11Options" class="toolbar-menu" hidden><button id="f11ReloadBtn" class="button secondary" type="button">↻ Recargar Multivista</button><button id="f11ClockBtn" class="button secondary" type="button">Reloj SHOA</button><button id="f11CofBtn" class="button secondary" type="button">Modo COF</button><button id="f11CofPresentation" class="button secondary" type="button">COF: Separado</button><button id="f11CofSlot" class="button secondary" type="button">Posición COF: 6</button><button id="f11CofOpacity" class="button secondary" type="button">Fondo COF: Sólido</button><button id="f11EditBtn" class="button secondary" type="button" aria-pressed="false">✥ Editar posición y tamaño</button><button id="f11ResetBtn" class="button secondary" type="button">Restablecer posiciones y tamaños</button></div></div><button id="f11DoneBtn" class="button secondary" type="button">✓ Terminar edición</button>
       <span id="streamCount" class="count">0 / 6 PANELES</span>
       <button id="fullscreenBtn" class="button secondary" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
       <button id="reloadPageBtn" class="button secondary" type="button" title="Recargar Multivista" aria-label="Recargar Multivista">↻</button>
@@ -85,7 +95,7 @@ body.cof-panel-ready #dashboard>.panel{grid-column:auto!important;grid-row:auto!
           <button id="optionsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="optionsMenu">⚙ Opciones ▾</button>
           <div class="toolbar-menu" id="optionsMenu" hidden>
             <button id="clockOptionBtn" class="button secondary" type="button" aria-pressed="true">Reloj SHOA: Activado</button>
-            <button id="cofPresentation" class="button secondary" type="button">COF: Separado</button>
+            <button id="cofPresentation" class="button secondary" type="button">COF: Separado</button><button id="normalCofSlot" class="button secondary" type="button">Posición COF: 6</button><button id="normalCofOpacity" class="button secondary" type="button">Fondo COF: Sólido</button>
             <button id="cofToggleBtn" class="button secondary" type="button" aria-pressed="false">Modo COF: Desactivado</button>
             <button id="fitModeBtn" class="button secondary" title="Alternar entre proporción original y llenar el panel sin deformar">▣ Ajuste: Proporcional</button>
             <button id="editBtn" class="button secondary">✥ Editar diseño</button>
@@ -216,16 +226,21 @@ body.cof-panel-ready #dashboard>.panel{grid-column:auto!important;grid-row:auto!
  const dashboard=document.getElementById('dashboard'), source=document.getElementById('cofPanel');
  const modes=['separate','integrated','panel'], labels=['Separado','Integrado con SHOA','Panel adicional'];
  let mode='separate';try{const v=localStorage.getItem(key);if(modes.includes(v))mode=v}catch{}
+ const slots=['normalCofSlot','f11CofSlot'].map(id=>document.getElementById(id)), opacity=['normalCofOpacity','f11CofOpacity'].map(id=>document.getElementById(id));
+ let slot=6,half=false;try{slot=Math.max(1,Math.min(6,parseInt(localStorage.getItem('multivista-cof-slot'),10)||6));half=localStorage.getItem('multivista-cof-half')==='1'}catch{}
  let card=null;
- function sync(){if(!card||!card.isConnected)return;card.querySelector('.cof-grid-time').textContent=document.getElementById('cofClockTime').textContent;card.querySelector('.cof-grid-date').textContent=document.getElementById('cofClockDate').textContent;card.querySelector('.cof-sync').textContent=source.querySelector('.cof-sync').textContent;for(const sel of ['.cof-current','.cof-range','.cof-count','.cof-next']){const a=source.querySelectorAll(sel),b=card.querySelectorAll(sel);a.forEach((el,i)=>{b[i].textContent=el.textContent;b[i].classList.toggle('cof-soon',el.classList.contains('cof-soon'))})}}
+ function sync(){const status=source.querySelector('.cof-sync');const synced=status.textContent.startsWith('SHOA ·');status.classList.toggle('is-synced',synced);if(!card||!card.isConnected)return;card.querySelector('.cof-grid-time').textContent=document.getElementById('cofClockTime').textContent;card.querySelector('.cof-grid-date').textContent=document.getElementById('cofClockDate').textContent;card.querySelector('.cof-sync').textContent=status.textContent;card.querySelector('.cof-sync').classList.toggle('is-synced',synced);for(const sel of ['.cof-current','.cof-range','.cof-count','.cof-next']){const a=source.querySelectorAll(sel),b=card.querySelectorAll(sel);a.forEach((el,i)=>{b[i].textContent=el.textContent;b[i].classList.toggle('cof-soon',el.classList.contains('cof-soon'))})}}
  function apply(){const body=document.body, panels=Array.from(dashboard.children).filter(el=>el.matches('.panel')&&el.id!=='cofGridCard');const n=panels.length;
  const ready=mode==='panel'&&body.classList.contains('browser-fullscreen')&&body.classList.contains('cof-enabled')&&n<6&&!panels.some(el=>el.matches('.wide,.full,.tall,.small'));
+ if(body.classList.contains('cof-half')!==half)body.classList.toggle('cof-half',half);for(const b of slots){b.textContent='Posición COF: Panel '+slot;b.disabled=mode!=='panel'}for(const b of opacity){b.textContent='Fondo COF: '+(half?'50 % transparente':'Sólido');b.disabled=mode==='separate'}
  const integrated=mode==='integrated'||(mode==='panel'&&!ready);if(body.classList.contains('cof-panel-ready')!==ready)body.classList.toggle('cof-panel-ready',ready);if(body.classList.contains('cof-integrated')!==integrated)body.classList.toggle('cof-integrated',integrated);
- if(ready){const total=n+1,cols=total>=5?3:total>=3?2:total;dashboard.style.setProperty('--cof-cols',cols);dashboard.style.setProperty('--cof-rows',Math.ceil(total/cols));if(!card||!card.isConnected){card=document.createElement('article');card.id='cofGridCard';card.className='panel';card.innerHTML='<div class="cof-grid-clock"><div class="shoa-clock-time cof-grid-time"></div><div class="shoa-clock-date cof-grid-date"></div></div>'+source.querySelector('.cof-heading').outerHTML+Array.from(source.querySelectorAll('section')).map(el=>el.outerHTML).join('');dashboard.append(card);}sync();}
+ if(ready){const total=Math.max(n+1,slot),cols=total>=5?3:total>=3?2:total;dashboard.style.setProperty('--cof-slot-col',(slot-1)%cols+1);dashboard.style.setProperty('--cof-slot-row',Math.floor((slot-1)/cols)+1);dashboard.style.setProperty('--cof-cols',cols);dashboard.style.setProperty('--cof-rows',Math.ceil(total/cols));if(!card||!card.isConnected){card=document.createElement('article');card.id='cofGridCard';card.className='panel';card.innerHTML='<div class="cof-grid-clock"><div class="shoa-clock-time cof-grid-time"></div><div class="shoa-clock-date cof-grid-date"></div></div>'+source.querySelector('.cof-heading').outerHTML+Array.from(source.querySelectorAll('section')).map(el=>el.outerHTML).join('');dashboard.append(card);}sync();}
  else if(card){card.remove();card=null;}
  for(const b of buttons)b.textContent='Presentación COF: '+labels[modes.indexOf(mode)]+(mode==='panel'&&body.classList.contains('browser-fullscreen')&&body.classList.contains('cof-enabled')&&!ready?' (flotante por falta de espacio)':'');
  }
  for(const b of buttons)b.addEventListener('click',()=>{mode=modes[(modes.indexOf(mode)+1)%modes.length];try{localStorage.setItem(key,mode)}catch{}apply()});
+ for(const b of slots)b.addEventListener('click',()=>{slot=slot%6+1;try{localStorage.setItem('multivista-cof-slot',String(slot))}catch{}apply()});
+ for(const b of opacity)b.addEventListener('click',()=>{half=!half;try{localStorage.setItem('multivista-cof-half',half?'1':'0')}catch{}apply()});
  new MutationObserver(apply).observe(dashboard,{childList:true});new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']});setInterval(sync,250);apply();
 })();
 </script><script>document.getElementById('f11ReloadBtn').addEventListener('click',()=>document.getElementById('reloadPageBtn').click());</script>
