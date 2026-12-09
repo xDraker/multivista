@@ -70,7 +70,7 @@ El [código fuente](https://github.com/xDraker/multivista) está disponible púb
 
 ## Desarrollo con asistencia de IA
 
-[![Con asistencia de IA](assets/ai-label-assisted-es.svg)](https://ai-label.org/index_es.html)
+<a href="https://ai-label.org/index_es.html"><img src="assets/ai-label-assisted-es.svg" alt="Con asistencia de IA" width="220"></a>
 
 Multivista se desarrolla bajo dirección humana, con asistencia de herramientas de inteligencia artificial, incluyendo ChatGPT, en tareas de programación, diseño, documentación y resolución de problemas técnicos. Las decisiones y pruebas se realizan bajo supervisión humana. El código puede contener errores o vulnerabilidades y debe validarse antes de utilizarse en entornos críticos.
 
