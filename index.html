@@ -19,6 +19,11 @@
   .shoa-clock-status.is-synced{color:#39c889}
   </style>
   <title>Multivista by Osvaldo C.</title>
+<style>
+#cofPanel{display:none;position:fixed;right:16px;top:56px;z-index:9999;width:min(390px,46vw);padding:10px 12px;background:#0c1320ed;color:#edf3fb;border:1px solid #39c88980;border-radius:10px;font:12px/1.35 Inter,system-ui,sans-serif;pointer-events:none;box-shadow:0 3px 12px #0006}
+body.cof-enabled.browser-fullscreen #cofPanel{display:block}
+.cof-heading{font-weight:800;color:#39c889;display:flex;justify-content:space-between;gap:6px}.cof-sync{font-size:9px;color:#b6c5d8}.cof-unit{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#39c889}.cof-count{font-size:24px;font-variant-numeric:tabular-nums;color:#edf3fb}.cof-count.cof-soon{color:#fbbf24}.cof-current{font-weight:700}.cof-range,.cof-next{color:#b6c5d8;font-size:11px}.cof-next:before{content:'Próximas: ';color:#39c889}#cofPanel section{border-top:1px solid #26344a;margin-top:6px;padding-top:5px}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -61,6 +66,7 @@
         <div class="toolbar-dropdown">
           <button id="optionsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="optionsMenu">⚙ Opciones ▾</button>
           <div class="toolbar-menu" id="optionsMenu" hidden>
+            <button id="cofToggleBtn" class="button secondary" type="button" aria-pressed="false">Modo COF: Desactivado</button>
             <button id="fitModeBtn" class="button secondary" title="Alternar entre proporción original y llenar el panel sin deformar">▣ Ajuste: Proporcional</button>
             <button id="editBtn" class="button secondary">✥ Editar diseño</button>
             <button id="saveBtn" class="button secondary">💾 Guardar vista</button>
@@ -87,7 +93,9 @@
       <div class="dialog-actions"><button type="button" class="button secondary" id="cancelDialog">Cancelar</button><button class="button primary" type="submit">Agregar panel</button></div>
     </form>
   </dialog>
+  <aside id="cofPanel" aria-label="Franjas operacionales"><div class="cof-heading">MODO COF <span class="cof-sync"></span></div><section data-unit="u4"><div class="cof-unit">U4 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section><section data-unit="u1415"><div class="cof-unit">U14 / U15 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section></aside>
   <div id="toast" class="toast" role="status"></div>
+  <script src="js/cof.js?v=1"></script>
   <script>
   (() => {
     const CLOCK_API = 'https://multivista-ledrium-proxy.onrender.com/api/time';
@@ -136,6 +144,7 @@
       dateNode.textContent = new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(date).toLocaleUpperCase('es-CL');
       statusNode.textContent = syncOk ? 'HORA OFICIAL · SHOA' : 'SIN SINCRONIZACIÓN SHOA';
       statusNode.classList.toggle('is-synced',syncOk);
+      window.renderCOF?.(now,syncOk);
     }
     async function synchronizeClock() {
       try {
