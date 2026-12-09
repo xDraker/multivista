@@ -51,6 +51,8 @@ body.browser-fullscreen.cof-enabled.cof-integrated.cof-half #cofPanel{background
 #cofPanel .cof-next:before,#cofGridCard .cof-next:before{color:#7dd3fc}
 body.cof-panel-ready #dashboard>#cofGridCard{grid-column:var(--cof-slot-col)!important;grid-row:var(--cof-slot-row)!important}
 #f11Options:not([hidden]){max-height:calc(100vh - 60px);overflow-y:auto}
+</style><style>
+.cof-weather{margin-top:8px;padding-top:6px;border-top:1px solid #64748b66;text-align:center;color:#edf3fb;font:12px/1.3 Inter,system-ui,sans-serif}.cof-weather-title{font-size:10px;letter-spacing:.7px;color:#7dd3fc;font-weight:700}.cof-weather-values{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.cof-weather-now{font-size:24px;font-variant-numeric:tabular-nums}.cof-weather-min{color:#93c5fd}.cof-weather-max{color:#fb923c}.cof-weather-status{font-size:9px;color:#cbd5e1}
 </style></head>
 <body>
   <header class="topbar">
@@ -123,7 +125,7 @@ body.cof-panel-ready #dashboard>#cofGridCard{grid-column:var(--cof-slot-col)!imp
       <div class="dialog-actions"><button type="button" class="button secondary" id="cancelDialog">Cancelar</button><button class="button primary" type="submit">Agregar panel</button></div>
     </form>
   </dialog>
-  <aside id="cofPanel" aria-label="Franjas operacionales"><div id="cofIntegratedClock"><div id="cofClockTime" class="shoa-clock-time">--:--:--</div><div id="cofClockDate" class="shoa-clock-date"></div></div><div class="cof-heading">MODO COF <span class="cof-sync"></span></div><section data-unit="u4"><div class="cof-unit">U4 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section><section data-unit="u1415"><div class="cof-unit">U14 / U15 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section></aside>
+  <aside id="cofPanel" aria-label="Franjas operacionales"><div id="cofIntegratedClock"><div id="cofClockTime" class="shoa-clock-time">--:--:--</div><div id="cofClockDate" class="shoa-clock-date"></div><div class="cof-weather"><div class="cof-weather-title">SAN BERNARDO · TIEMPO</div><div class="cof-weather-values"><strong class="cof-weather-now">-- °C</strong><span>Mín. <b class="cof-weather-min">--</b></span><span>Máx. <b class="cof-weather-max">--</b></span></div><div class="cof-weather-status">Open-Meteo · esperando datos</div></div></div><div class="cof-heading">MODO COF <span class="cof-sync"></span></div><section data-unit="u4"><div class="cof-unit">U4 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section><section data-unit="u1415"><div class="cof-unit">U14 / U15 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section></aside>
   <div id="toast" class="toast" role="status"></div>
   <script src="js/cof.js?v=1"></script>
   <script>
@@ -234,7 +236,7 @@ body.cof-panel-ready #dashboard>#cofGridCard{grid-column:var(--cof-slot-col)!imp
  const ready=mode==='panel'&&body.classList.contains('browser-fullscreen')&&body.classList.contains('cof-enabled')&&n<6&&!panels.some(el=>el.matches('.wide,.full,.tall,.small'));
  if(body.classList.contains('cof-half')!==half)body.classList.toggle('cof-half',half);for(const b of slots){b.textContent='Posición COF: Panel '+slot;b.disabled=mode!=='panel'}for(const b of opacity){b.textContent='Fondo COF: '+(half?'50 % transparente':'Sólido');b.disabled=mode==='separate'}
  const integrated=mode==='integrated'||(mode==='panel'&&!ready);if(body.classList.contains('cof-panel-ready')!==ready)body.classList.toggle('cof-panel-ready',ready);if(body.classList.contains('cof-integrated')!==integrated)body.classList.toggle('cof-integrated',integrated);
- if(ready){const total=Math.max(n+1,slot),cols=total>=5?3:total>=3?2:total;dashboard.style.setProperty('--cof-slot-col',(slot-1)%cols+1);dashboard.style.setProperty('--cof-slot-row',Math.floor((slot-1)/cols)+1);dashboard.style.setProperty('--cof-cols',cols);dashboard.style.setProperty('--cof-rows',Math.ceil(total/cols));if(!card||!card.isConnected){card=document.createElement('article');card.id='cofGridCard';card.className='panel';card.innerHTML='<div class="cof-grid-clock"><div class="shoa-clock-time cof-grid-time"></div><div class="shoa-clock-date cof-grid-date"></div></div>'+source.querySelector('.cof-heading').outerHTML+Array.from(source.querySelectorAll('section')).map(el=>el.outerHTML).join('');dashboard.append(card);}sync();}
+ if(ready){const total=Math.max(n+1,slot),cols=total>=5?3:total>=3?2:total;dashboard.style.setProperty('--cof-slot-col',(slot-1)%cols+1);dashboard.style.setProperty('--cof-slot-row',Math.floor((slot-1)/cols)+1);dashboard.style.setProperty('--cof-cols',cols);dashboard.style.setProperty('--cof-rows',Math.ceil(total/cols));if(!card||!card.isConnected){card=document.createElement('article');card.id='cofGridCard';card.className='panel';card.innerHTML='<div class="cof-grid-clock"><div class="shoa-clock-time cof-grid-time"></div><div class="shoa-clock-date cof-grid-date"></div><div class="cof-weather"><div class="cof-weather-title">SAN BERNARDO · TIEMPO</div><div class="cof-weather-values"><strong class="cof-weather-now">-- °C</strong><span>Mín. <b class="cof-weather-min">--</b></span><span>Máx. <b class="cof-weather-max">--</b></span></div><div class="cof-weather-status">Open-Meteo · esperando datos</div></div></div>'+source.querySelector('.cof-heading').outerHTML+Array.from(source.querySelectorAll('section')).map(el=>el.outerHTML).join('');dashboard.append(card);}sync();}
  else if(card){card.remove();card=null;}
  for(const b of buttons)b.textContent='Presentación COF: '+labels[modes.indexOf(mode)]+(mode==='panel'&&body.classList.contains('browser-fullscreen')&&body.classList.contains('cof-enabled')&&!ready?' (flotante por falta de espacio)':'');
  }
@@ -244,5 +246,19 @@ body.cof-panel-ready #dashboard>#cofGridCard{grid-column:var(--cof-slot-col)!imp
  new MutationObserver(apply).observe(dashboard,{childList:true});new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']});setInterval(sync,250);apply();
 })();
 </script><script>document.getElementById('f11ReloadBtn').addEventListener('click',()=>document.getElementById('reloadPageBtn').click());</script>
+<script>
+(() => {
+ const body=document.body;
+ const url='https://api.open-meteo.com/v1/forecast?latitude=-33.592&longitude=-70.699&current=temperature_2m&daily=temperature_2m_min,temperature_2m_max&timezone=America%2FSantiago&forecast_days=1&temperature_unit=celsius';
+ const dateFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'});
+ const today=()=>{const p=Object.fromEntries(dateFmt.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
+ let data=null,lastAttempt=0,busy=false,failed=false;
+ const active=()=>body.classList.contains('browser-fullscreen')&&body.classList.contains('cof-enabled')&&(body.classList.contains('cof-integrated')||body.classList.contains('cof-panel-ready'));
+ const fmt=n=>Number.isFinite(n)?Math.round(n)+' °C':'-- °C';
+ function paint(){const valid=data&&data.day===today();for(const el of document.querySelectorAll('.cof-weather')){el.querySelector('.cof-weather-now').textContent=fmt(valid?data.now:null);el.querySelector('.cof-weather-min').textContent=fmt(valid?data.min:null);el.querySelector('.cof-weather-max').textContent=fmt(valid?data.max:null);el.querySelector('.cof-weather-status').textContent=valid?'Open-Meteo · '+data.time+(failed?' · sin actualización':'')+(Date.now()-data.fetched>1800000?' · datos antiguos':''):failed?'Open-Meteo · datos no disponibles':'Open-Meteo · esperando datos';}}
+ async function tick(){if(!active())return;paint();const now=Date.now(),interval=failed?60000:600000;if(busy||(now-lastAttempt<interval&&(!data||data.day===today()||now-lastAttempt<60000)))return;busy=true;lastAttempt=now;const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);try{const res=await fetch(url,{signal:controller.signal,cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const j=await res.json(),d=j.daily,c=j.current;if(![c?.temperature_2m,d?.temperature_2m_min?.[0],d?.temperature_2m_max?.[0]].every(Number.isFinite)||d?.time?.[0]!==today())throw Error('Invalid weather data');data={now:c.temperature_2m,min:d.temperature_2m_min[0],max:d.temperature_2m_max[0],day:d.time[0],time:String(c.time).slice(11,16),fetched:Date.now()};failed=false;}catch(e){failed=true;console.warn('[COF] Tiempo no disponible',e)}finally{clearTimeout(timeout);busy=false;paint()}}
+ new MutationObserver(tick).observe(body,{attributes:true,attributeFilter:['class']});setInterval(tick,15000);tick();
+})();
+</script>
 </body>
 </html>
