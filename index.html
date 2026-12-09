@@ -40,12 +40,13 @@ body.browser-fullscreen.cof-enabled.cof-panel-ready #cofPanel,body.browser-fulls
 #cofGridCard .cof-heading{margin-bottom:8px}#cofGridCard section{padding:6px 0;border-top:1px solid #26344a}#cofGridCard .cof-grid-clock{text-align:center;margin-bottom:8px}
 body.cof-panel-ready #dashboard{grid-template-columns:repeat(var(--cof-cols),minmax(0,1fr))!important;grid-template-rows:repeat(var(--cof-rows),minmax(0,1fr))!important}
 body.cof-panel-ready #dashboard>.panel{grid-column:auto!important;grid-row:auto!important}
-</style></head>
+</style><style>body.browser-fullscreen #reloadPageBtn{display:none!important}</style>
+</head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-mark"><img src="assets/multivista-icon.svg" alt="" width="34" height="34" style="width:100%;height:100%;display:block"></span><span>MULTIVISTA <span class="brand-by">by xDraker</span> | Osvaldo C.<small>LIVE STREAM MONITOR</small></span></div>
     <div class="top-actions">
-      <div id="f11OptionsWrap"><button id="f11OptionsBtn" class="button secondary" type="button" aria-expanded="false" aria-controls="f11Options">⚙ Opciones</button><div id="f11Options" class="toolbar-menu" hidden><button id="f11ClockBtn" class="button secondary" type="button">Reloj SHOA</button><button id="f11CofBtn" class="button secondary" type="button">Modo COF</button><button id="f11CofPresentation" class="button secondary" type="button">COF: Separado</button><button id="f11EditBtn" class="button secondary" type="button" aria-pressed="false">✥ Editar posición y tamaño</button><button id="f11ResetBtn" class="button secondary" type="button">Restablecer posiciones y tamaños</button></div></div><button id="f11DoneBtn" class="button secondary" type="button">✓ Terminar edición</button>
+      <div id="f11OptionsWrap"><button id="f11OptionsBtn" class="button secondary" type="button" aria-expanded="false" aria-controls="f11Options">⚙ Opciones</button><div id="f11Options" class="toolbar-menu" hidden><button id="f11ReloadBtn" class="button secondary" type="button">↻ Recargar Multivista</button><button id="f11ClockBtn" class="button secondary" type="button">Reloj SHOA</button><button id="f11CofBtn" class="button secondary" type="button">Modo COF</button><button id="f11CofPresentation" class="button secondary" type="button">COF: Separado</button><button id="f11EditBtn" class="button secondary" type="button" aria-pressed="false">✥ Editar posición y tamaño</button><button id="f11ResetBtn" class="button secondary" type="button">Restablecer posiciones y tamaños</button></div></div><button id="f11DoneBtn" class="button secondary" type="button">✓ Terminar edición</button>
       <span id="streamCount" class="count">0 / 6 PANELES</span>
       <button id="fullscreenBtn" class="button secondary" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
       <button id="reloadPageBtn" class="button secondary" type="button" title="Recargar Multivista" aria-label="Recargar Multivista">↻</button>
@@ -227,5 +228,6 @@ body.cof-panel-ready #dashboard>.panel{grid-column:auto!important;grid-row:auto!
  for(const b of buttons)b.addEventListener('click',()=>{mode=modes[(modes.indexOf(mode)+1)%modes.length];try{localStorage.setItem(key,mode)}catch{}apply()});
  new MutationObserver(apply).observe(dashboard,{childList:true});new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']});setInterval(sync,250);apply();
 })();
-</script></body>
+</script><script>document.getElementById('f11ReloadBtn').addEventListener('click',()=>document.getElementById('reloadPageBtn').click());</script>
+</body>
 </html>
