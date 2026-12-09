@@ -1,5 +1,6 @@
 # Multivista 1.1.0
 
+[![Licencia AGPL v3](https://img.shields.io/badge/Licencia-AGPL--3.0--only-blue?style=flat-square)](LICENSE)
 [![Versión](https://img.shields.io/badge/Versi%C3%B3n-1.1.0-blue?style=flat-square)](https://github.com/xDraker/multivista)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Frontend-222222?style=flat-square&logo=github)](https://xdraker.github.io/multivista/)
 [![Render](https://img.shields.io/badge/Render-Proxy-46E3B7?style=flat-square&logo=render&logoColor=black)](https://render.com/)
@@ -57,3 +58,11 @@ La lista inicial contempla proveedores presentes en las playlists del proyecto: 
 ### Limitaciones
 
 El proxy puede resolver CORS, Mixed Content, redirecciones y diferencias de cabeceras HTTP habituales. No elimina DRM, geobloqueos, autenticación obligatoria, tokens vencidos ni incompatibilidades de códec. No transcodifica vídeo.
+
+## Licencia
+
+Copyright (c) 2026 xDraker.
+
+El código propio de Multivista se distribuye bajo la GNU Affero General Public License, versión 3 exclusivamente (`AGPL-3.0-only`). Consulta el [texto completo](LICENSE). El uso comercial está permitido; las versiones modificadas ofrecidas por red deben proporcionar su código fuente correspondiente a los usuarios conforme a la sección 13.
+
+El [código fuente](https://github.com/xDraker/multivista) está disponible públicamente. Las bibliotecas, servicios y contenidos de terceros conservan sus propias condiciones; consulta [los avisos de terceros](THIRD_PARTY_NOTICES.md). La licencia no otorga derechos sobre señales IPTV, cámaras, marcas ni contenidos audiovisuales ajenos.
