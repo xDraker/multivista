@@ -88,6 +88,18 @@ body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel .cof-next,#cofPanel
 #cofPanel .cof-count.cof-soon,#cofGridCard .cof-count.cof-soon{color:#fbbf24}
 #cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent{color:#f87171;animation:cofImminent 2s steps(1,end) infinite}
 @media(prefers-reduced-motion:reduce){#cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent{animation:none;color:#f87171!important}}
+</style><style>
+#cofPanel .cof-next,#cofGridCard .cof-next{white-space:pre-line;line-height:1.5}
+#cofPanel .cof-next:before,#cofGridCard .cof-next:before{display:block;content:'Próximas:'}
+#cofPanel .cof-next::first-line,#cofGridCard .cof-next::first-line{color:#edf3fb}
+#cofPanel section:has(.cof-count.cof-soon) .cof-next::first-line,#cofGridCard section:has(.cof-count.cof-soon) .cof-next::first-line{color:#fbbf24}
+</style><style>
+#cofPanel .cof-next span,#cofGridCard .cof-next span{display:block}
+.cof-next-first{color:#edf3fb}
+.cof-next-second{color:#c4b5fd}
+section:has(.cof-count.cof-soon) .cof-next-first{color:#fbbf24}
+section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite}
+@media(prefers-reduced-motion:reduce){section:has(.cof-count.cof-imminent) .cof-next-first{animation:none;color:#f87171}}
 </style></head>
 <body>
   <header class="topbar">
@@ -162,7 +174,7 @@ body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel .cof-next,#cofPanel
   </dialog>
   <aside id="cofPanel" aria-label="Franjas operacionales"><div id="cofIntegratedClock"><div class="cof-clock-block"><div id="cofClockTime" class="shoa-clock-time">--:--:--</div><div id="cofClockDate" class="shoa-clock-date"></div><div class="cof-clock-sync"></div></div><div class="cof-weather"><div class="cof-weather-title">SANTIAGO · TIEMPO</div><div class="cof-weather-values"><strong class="cof-weather-now">-- °C</strong><span>Mín. <b class="cof-weather-min">--</b></span><span>Máx. <b class="cof-weather-max">--</b></span></div><div class="cof-weather-condition">--</div><div class="cof-weather-status">Open-Meteo · esperando datos</div></div></div><div class="cof-heading">MODO COF <span class="cof-sync"></span></div><section data-unit="u4"><div class="cof-unit">U4 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section><section data-unit="u1415"><div class="cof-unit">U14 / U15 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section></aside>
   <div id="toast" class="toast" role="status"></div>
-  <script src="js/cof.js?v=2"></script>
+  <script src="js/cof.js?v=3"></script>
   <script>
   (() => {
     const CLOCK_API = 'https://multivista-ledrium-proxy.onrender.com/api/time';
@@ -266,7 +278,7 @@ body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel .cof-next,#cofPanel
  const slots=['normalCofSlot','f11CofSlot'].map(id=>document.getElementById(id)), opacity=['normalCofOpacity','f11CofOpacity'].map(id=>document.getElementById(id));
  let slot=6,half=false;try{slot=Math.max(1,Math.min(6,parseInt(localStorage.getItem('multivista-cof-slot'),10)||6));half=localStorage.getItem('multivista-cof-half')==='1'}catch{}
  let card=null;
- function sync(){const status=source.querySelector('.cof-sync');const synced=status.textContent.startsWith('SHOA ·');status.classList.toggle('is-synced',synced);const clockStatus=source.querySelector('.cof-clock-sync');clockStatus.textContent=status.textContent;clockStatus.classList.toggle('is-synced',synced);if(!card||!card.isConnected)return;card.querySelector('.cof-grid-time').textContent=document.getElementById('cofClockTime').textContent;card.querySelector('.cof-grid-date').textContent=document.getElementById('cofClockDate').textContent;card.querySelector('.cof-clock-sync').textContent=status.textContent;card.querySelector('.cof-clock-sync').classList.toggle('is-synced',synced);card.querySelector('.cof-sync').textContent=status.textContent;card.querySelector('.cof-sync').classList.toggle('is-synced',synced);for(const sel of ['.cof-current','.cof-range','.cof-count','.cof-next']){const a=source.querySelectorAll(sel),b=card.querySelectorAll(sel);a.forEach((el,i)=>{b[i].textContent=el.textContent;b[i].classList.toggle('cof-soon',el.classList.contains('cof-soon'));b[i].classList.toggle('cof-imminent',el.classList.contains('cof-imminent'))})}}
+ function sync(){const status=source.querySelector('.cof-sync');const synced=status.textContent.startsWith('SHOA ·');status.classList.toggle('is-synced',synced);const clockStatus=source.querySelector('.cof-clock-sync');clockStatus.textContent=status.textContent;clockStatus.classList.toggle('is-synced',synced);if(!card||!card.isConnected)return;card.querySelector('.cof-grid-time').textContent=document.getElementById('cofClockTime').textContent;card.querySelector('.cof-grid-date').textContent=document.getElementById('cofClockDate').textContent;card.querySelector('.cof-clock-sync').textContent=status.textContent;card.querySelector('.cof-clock-sync').classList.toggle('is-synced',synced);card.querySelector('.cof-sync').textContent=status.textContent;card.querySelector('.cof-sync').classList.toggle('is-synced',synced);for(const sel of ['.cof-current','.cof-range','.cof-count','.cof-next']){const a=source.querySelectorAll(sel),b=card.querySelectorAll(sel);a.forEach((el,i)=>{if(sel==='.cof-next')b[i].innerHTML=el.innerHTML;else b[i].textContent=el.textContent;b[i].classList.toggle('cof-soon',el.classList.contains('cof-soon'));b[i].classList.toggle('cof-imminent',el.classList.contains('cof-imminent'))})}}
  function apply(){const body=document.body, panels=Array.from(dashboard.children).filter(el=>el.matches('.panel')&&el.id!=='cofGridCard');const n=panels.length;
  const ready=mode==='panel'&&body.classList.contains('browser-fullscreen')&&body.classList.contains('cof-enabled')&&n<6&&!panels.some(el=>el.matches('.wide,.full,.tall,.small'));
  if(body.classList.contains('cof-half')!==half)body.classList.toggle('cof-half',half);for(const b of slots){b.textContent='Posición COF: Panel '+slot;b.hidden=mode!=='panel';b.disabled=b.hidden}for(const b of opacity){b.textContent='Fondo COF: '+(half?'50 % transparente':'Sólido');b.hidden=mode==='panel';b.disabled=b.hidden}
@@ -298,5 +310,7 @@ body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel .cof-next,#cofPanel
 </script>
 <script>
 (()=>{const key='multivista-shoa-background',modes=['transparent','solid','half'],labels=['Transparente','Sólido','50 % transparente'],button=document.getElementById('f11ClockBackground');let mode='transparent';try{const v=localStorage.getItem(key);if(modes.includes(v))mode=v}catch{}function apply(){document.body.classList.toggle('shoa-bg-solid',mode==='solid');document.body.classList.toggle('shoa-bg-half',mode==='half');button.textContent='Fondo SHOA: '+labels[modes.indexOf(mode)]}button.addEventListener('click',()=>{mode=modes[(modes.indexOf(mode)+1)%3];try{localStorage.setItem(key,mode)}catch{}apply()});apply()})();
+</script><script>
+(()=>{const original=window.renderCOF;if(!original)return;window.renderCOF=(...args)=>{original(...args);for(const el of document.querySelectorAll('#cofPanel .cof-next')){const lines=el.textContent.split('\n');if(lines.length<2)continue;el.replaceChildren(...lines.map((line,i)=>{const span=document.createElement('span');span.className=i===0?'cof-next-first':'cof-next-second';span.textContent=line;return span}))}}})();
 </script></body>
 </html>
