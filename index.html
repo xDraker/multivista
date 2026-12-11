@@ -128,7 +128,7 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
   <div id="shoaClock" class="shoa-clock" aria-live="off"><div id="shoaClockTime" class="shoa-clock-time">--:--:--</div><div id="shoaClockDate" class="shoa-clock-date">CARGANDO FECHA</div><div id="shoaClockStatus" class="shoa-clock-status">CONECTANDO CON SHOA</div></div>
   <main>
     <section class="toolbar">
-      <div class="toolbar-title"><span class="live-dot"></span><div><strong>Centro de Monitoreo Multimedia</strong><small>YouTube • M3U • HLS • Captura Pantalla</small></div></div>
+      <div class="toolbar-title"><span class="live-dot"></span><div><strong>Centro de Monitoreo Multimedia</strong><small>YouTube • Twitch • Kick • M3U • HLS • Captura Pantalla</small></div></div>
       <div class="toolbar-actions">
         <div class="toolbar-dropdown">
           <button id="panelsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="panelsMenu">▦ Fuentes y paneles ▾</button>
@@ -170,17 +170,17 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
     <section id="dashboard" class="dashboard" aria-live="polite"></section>
     <section id="emptyState" class="empty-state">
       <div class="empty-icon">▣</div><h2>Tu multivista está lista</h2>
-      <p>Agrega un enlace de YouTube o importa una lista M3U para comenzar.</p>
+      <p>Agrega un enlace de YouTube, Twitch o Kick, o importa una lista M3U para comenzar.</p>
       <button class="button primary" id="emptyAddBtn">＋ Agregar primera transmisión</button>
     </section>
     <footer><span>Multivista 1.1.0</span><span>La configuración se guarda en este dispositivo</span></footer>
   </main>
   <dialog id="addDialog" class="dialog">
     <form id="addForm" method="dialog">
-      <div class="dialog-head"><div><h2>Agregar transmisión</h2><p>Usa un enlace de YouTube o una URL de vídeo/HLS.</p></div><button type="button" class="icon-button" id="closeDialog">×</button></div>
+      <div class="dialog-head"><div><h2>Agregar transmisión</h2><p>Usa un enlace de YouTube, Twitch, Kick o una URL de vídeo/HLS.</p></div><button type="button" class="icon-button" id="closeDialog">×</button></div>
       <label for="streamName">Nombre del panel</label><input id="streamName" placeholder="Ej. Cámara acceso norte">
       <label for="streamUrl">URL de transmisión</label><input id="streamUrl" required placeholder="https://youtube.com/watch?v=...">
-      <div class="dialog-hint">Admite YouTube, enlaces .m3u8 y vídeo directo compatible con el navegador.</div>
+      <div class="dialog-hint">Admite YouTube, Twitch, Kick, enlaces .m3u8 y vídeo directo compatible con el navegador.</div>
       <div class="dialog-actions"><button type="button" class="button secondary" id="cancelDialog">Cancelar</button><button class="button primary" type="submit">Agregar panel</button></div>
     </form>
   </dialog>
@@ -279,7 +279,7 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script src="js/app.js?v=20261205-05"></script>
+  <script src="js/app.js?v=20261210-01"></script>
   <script src="js/f11-layout.js?v=1"></script>
 <script>
 (() => {
