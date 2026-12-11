@@ -28,10 +28,11 @@ function watchLive(s,entry){
  entry.livePoll=()=>{entry.liveFailed=true;poll()};
  if(!entry.liveId&&!entry.waitOnly)poll();else schedule(entry.liveId?LIVE_DAILY:LIVE_RETRY);
 }
-function classify(url){if(liveHandle(url)||youtubeId(url))return'youtube';if(/\/api\/stream\/whep\/[a-z0-9_-]+(?:\?|$)/i.test(url))return'whep';if(/\.m3u8?(?:$|[?#])/i.test(url))return'hls';if(/\.ts(?:$|[?#])/i.test(url))return'mpegts';return'video'}
+function socialSource(url){try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))return null;const h=u.hostname.toLowerCase();const kind=['twitch.tv','www.twitch.tv','m.twitch.tv'].includes(h)?'twitch':['kick.com','www.kick.com'].includes(h)?'kick':null;const channel=u.pathname.match(/^\/([a-z0-9_][a-z0-9_-]*)\/?$/i)?.[1];if(kind&&channel&&!['directory','videos','settings','search','browse','following','categories','subscriptions','login','signup','about','downloads'].includes(channel.toLowerCase()))return {kind,channel};}catch{}return null}
+function classify(url){const social=socialSource(url);if(social)return social.kind;if(liveHandle(url)||youtubeId(url))return'youtube';if(/\/api\/stream\/whep\/[a-z0-9_-]+(?:\?|$)/i.test(url))return'whep';if(/\.m3u8?(?:$|[?#])/i.test(url))return'hls';if(/\.ts(?:$|[?#])/i.test(url))return'mpegts';return'video'}
 function save(){localStorage.setItem(STORE,JSON.stringify(streams.map(({id,name,url,size,tall,muted,capture,crop})=>({id,name,url,size,tall,muted,capture:Boolean(capture),crop}))));}
 function load(){try{streams=JSON.parse(localStorage.getItem(STORE)||'[]').slice(0,6)}catch{streams=[]}streams.forEach(migrateLive);save();render()}
-function addStream(name,url){if(streams.length>=6){toast('Máximo de 6 paneles');return}if(!url||!/^https?:\/\//i.test(url)){toast('Introduce una URL válida (http o https)');return}streams.push({id:id(),name:name.trim()||'Transmisión '+(streams.length+1),url,size:'medium',tall:false,muted:true});save();render();toast('Panel agregado')}
+function addStream(name,url){if(streams.length>=6){toast('Máximo de 6 paneles');return}if(!url||!/^https?:\/\//i.test(url)){toast('Introduce una URL válida (http o https)');return}streams.push({id:id(),name:name.trim()||'Transmisión '+(streams.length+1),url,size:'medium',tall:false,muted:true});save();render();const added=streams[streams.length-1];if(socialSource(added.url)){const card=dashboard.querySelector('[data-id="'+added.id+'"]');if(card)startPlayer(added,card.querySelector('.player-wrap'),card)}toast('Panel agregado')}
 function removeStream(pid){destroyPlayer(pid);const card=dashboard.querySelector('[data-id="'+pid+'"]');card?.querySelector('.player-wrap')?.replaceChildren();streams=streams.filter(s=>s.id!==pid);save();render();toast('Panel cerrado y transmisión detenida')}
 function replaceStream(pid,channel){const current=streams.find(s=>s.id===pid);if(!current)return false;const entry=players.get(pid);if(entry?.backgroundSlot)entry.backgroundSlot.remove();destroyPlayer(pid);current.name=channel.name;current.url=channel.url;current.muted=true;save();render();const card=dashboard.querySelector('[data-id="'+pid+'"]'),wrap=card?.querySelector('.player-wrap');if(card&&wrap)startPlayer(current,wrap,card);return true}
 function askPanelToReplace(channel,onSuccess){let picker=document.querySelector('#replacePanelDialog');if(!picker){picker=document.createElement('dialog');picker.id='replacePanelDialog';picker.className='dialog replace-dialog';picker.innerHTML='<div class="dialog-head"><div><h2>Reemplazar un panel</h2><p>Ya tienes 6 paneles ocupados. ¿Cuál deseas reemplazar por este canal?</p></div><button type="button" class="icon-button" data-close aria-label="Cerrar">×</button></div><div class="replace-panel-list"></div><div class="dialog-actions"><button type="button" class="button secondary" data-close>Cancelar</button></div>';picker.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>picker.close()));document.body.append(picker)}const list=picker.querySelector('.replace-panel-list');list.innerHTML='';streams.forEach((stream,index)=>{const button=document.createElement('button');button.type='button';button.className='replace-panel-option';const name=document.createElement('strong');name.textContent='Panel '+(index+1)+': '+stream.name;const source=document.createElement('small');source.textContent=stream.url;button.append(name,source);button.addEventListener('click',()=>{if(replaceStream(stream.id,channel)){picker.close();if(onSuccess)onSuccess();toast('Panel '+(index+1)+' reemplazado por '+channel.name)}});list.append(button)});if(typeof picker.showModal==='function')picker.showModal();else picker.setAttribute('open','')}
@@ -48,10 +49,10 @@ function togglePanelFit(s,card,button){s.fit=s.fit==='fill'?'contain':'fill';car
 function cycleSize(s){const sizes=['small','medium','wide','full'];s.size=sizes[(sizes.indexOf(s.size||'medium')+1)%sizes.length];const card=dashboard.querySelector('[data-id="'+s.id+'"]');if(card){card.classList.remove('small','wide','full');if(s.size!=='medium')card.classList.add(s.size)}save()}
 function updateMuteButton(s,card){const button=card?.querySelector('.panel-tools button:nth-child(2)');if(button){button.textContent=s.muted?'🔇':'🔊';button.title=s.muted?'Activar audio':'Silenciar audio';button.setAttribute('aria-label',button.title)}}
 function syncMuteState(s){const p=players.get(s.id);if(!p)return;let muted=s.muted;if(p.video)muted=p.video.muted;else if(p.player?.isMuted)try{muted=p.player.isMuted()}catch{}if(muted!==s.muted){s.muted=muted;save()}updateMuteButton(s,dashboard.querySelector('[data-id="'+s.id+'"]'))}
-function toggleMute(s){const p=players.get(s.id);const nextMuted=!s.muted;s.muted=nextMuted;if(p?.player?.mute){if(nextMuted)p.player.mute();else p.player.unMute()}if(p?.video)p.video.muted=nextMuted;updateMuteButton(s,dashboard.querySelector('[data-id="'+s.id+'"]'));save()}
+function toggleMute(s){const p=players.get(s.id);const nextMuted=!s.muted;s.muted=nextMuted;if(p?.social){const card=dashboard.querySelector('[data-id="'+s.id+'"]'),wrap=card?.querySelector('.player-wrap');if(p.social==='twitch'&&p.player?.setMuted){try{p.player.setMuted(nextMuted)}catch{if(card&&wrap)startPlayer(s,wrap,card)}}else if(card&&wrap)startPlayer(s,wrap,card);updateMuteButton(s,card);save();return}if(p?.player?.mute){if(nextMuted)p.player.mute();else p.player.unMute()}if(p?.video)p.video.muted=nextMuted;updateMuteButton(s,dashboard.querySelector('[data-id="'+s.id+'"]'));save()}
 setInterval(()=>{for(const s of streams)syncMuteState(s)},500)
 function maximize(card){const was=card.classList.contains('full');card.classList.toggle('full',!was);card.classList.toggle('maximized',!was);if(!was)card.scrollIntoView({behavior:'smooth',block:'center'});else card.classList.remove('maximized')}
-function changeSource(s){const next=prompt('Pega la nueva URL de YouTube o M3U8:',s.url);if(!next)return;if(!/^https?:\/\//i.test(next)){toast('URL no válida');return}destroyPlayer(s.id);s.url=next.trim();save();render()}
+function changeSource(s){const next=prompt('Pega la nueva URL de YouTube, Twitch, Kick o M3U8:',s.url);if(!next)return;if(!/^https?:\/\//i.test(next)){toast('URL no válida');return}destroyPlayer(s.id);s.url=next.trim();save();render()}
 
 function waitForIceGatheringComplete(pc,timeout=10000){
  return new Promise(resolve=>{
@@ -245,6 +246,38 @@ function startPlayer(s,wrap,card,options={}){
   return;
  }
  const kind=classify(s.url);
+ if(kind==='twitch'||kind==='kick'){
+  const source=socialSource(s.url);
+  const entry={id:s.id,social:kind};players.set(s.id,entry);
+  const frame=document.createElement('iframe');
+  frame.title=kind+' · '+source.channel;
+  frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;
+  frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
+  const currentState=()=>dashboard.querySelector('[data-id="'+s.id+'"] .panel-state');
+  if(kind==='kick'){
+   frame.src='https://player.kick.com/'+encodeURIComponent(source.channel)+'?autoplay=true&muted='+String(s.muted);
+   frame.addEventListener('load',()=>{if(players.get(s.id)===entry)setPanelStatus(currentState(),'● KICK · REPRODUCTOR','waiting')});
+   wrap.append(frame);return;
+  }
+  const host=document.createElement('div');host.id='twitch-'+s.id;host.style.cssText='position:absolute;inset:0';wrap.append(host);
+  const create=()=>{
+   if(players.get(s.id)!==entry||!host.isConnected)return;
+   try{
+    const player=new Twitch.Player(host.id,{channel:source.channel,parent:[location.hostname],width:'100%',height:'100%',autoplay:true,muted:s.muted});
+    entry.player=player;
+    const status=(label,mode)=>{if(players.get(s.id)===entry)setPanelStatus(currentState(),label,mode)};
+    player.addEventListener(Twitch.Player.READY,()=>{if(players.get(s.id)!==entry)return;player.setMuted(s.muted);status('● TWITCH · CONECTADO','waiting')});
+    player.addEventListener(Twitch.Player.PLAYING,()=>status('● EN VIVO','live'));
+    player.addEventListener(Twitch.Player.OFFLINE,()=>status('● SIN DIRECTO','waiting'));
+    player.addEventListener(Twitch.Player.ONLINE,()=>status('● DIRECTO DISPONIBLE','connecting'));
+   }catch(error){console.warn(error);setPanelStatus(currentState(),'● ERROR TWITCH','error')}
+  };
+  if(window.Twitch?.Player)create();else{
+   if(!window.multivistaTwitchLoader)window.multivistaTwitchLoader=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://player.twitch.tv/js/embed/v1.js';script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('Twitch SDK no disponible'))};document.head.append(script)}).catch(error=>{window.multivistaTwitchLoader=null;throw error});
+   window.multivistaTwitchLoader.then(create).catch(()=>{if(players.get(s.id)===entry)setPanelStatus(currentState(),'● ERROR TWITCH','error')});
+  }
+  return;
+ }
  if(kind==='youtube'){
   const dynamic=liveHandle(s.url);
   if(dynamic&&!options.resolvedId){const entry={id:s.id,waitOnly:options.waitOnly};players.set(s.id,entry);setPanelStatus(state,options.waitOnly?'● SIN DIRECTO · ESPERANDO':'● BUSCANDO DIRECTO','waiting');watchLive(s,entry);return;}
