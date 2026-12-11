@@ -64,9 +64,11 @@ async function openVideoPip(video){
  if(video.webkitSetPresentationMode&&video.webkitSupportsPresentationMode?.('picture-in-picture')){video.webkitSetPresentationMode('picture-in-picture');return;}
  throw new Error('PiP no disponible para este vídeo');
 }
+function externalPip(s){return !s.capture&&['twitch','kick','youtube'].includes(classify(s.url))}
+function permitExternalPip(frame){if(!frame)return;const allow=frame.getAttribute('allow')||'';if(!allow.split(';').some(x=>x.trim().split(/\s+/)[0]==='picture-in-picture'))frame.setAttribute('allow',allow+(allow?'; ':'')+'picture-in-picture')}
 async function panelPip(s){
  const video=players.get(s.id)?.video;
- if(!video){toast('Esta fuente usa un reproductor externo. Usa su propio botón PiP si está disponible.');return;}
+ if(!video){const card=dashboard.querySelector('[data-id="'+s.id+'"]');if(externalPip(s)&&card){permitExternalPip(card.querySelector('iframe'));card.scrollIntoView({behavior:'smooth',block:'center'});toast('Toca el vídeo y pulsa PiP en los controles de '+classify(s.url).toUpperCase());}else toast('Inicia la transmisión antes de abrir PiP');return;}
  try{await openVideoPip(video)}catch(e){toast('PiP: '+e.message)}
 }
 function canCompose(v){
@@ -83,14 +85,14 @@ async function combinedPip(){
  for(const s of streams){
   const v=players.get(s.id)?.video, compatible=canCompose(v),native=!!v&&v.readyState>=2&&pipSupported(v);
   const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:8px;padding:8px 0';
-  const input=document.createElement('input');input.type='checkbox';input.checked=compatible;input.disabled=!compatible&&!native;
-  const text=document.createElement('span');text.textContent=s.name+' · '+(compatible?'Combinable':native?'Solo PiP individual':v?'No disponible':'Usar controles del reproductor externo');
+  const input=document.createElement('input');input.type='checkbox';input.checked=compatible;input.disabled=!compatible&&!native&&!externalPip(s);
+  const text=document.createElement('span');text.textContent=s.name+' · '+(compatible?'Combinable':native?'Solo PiP individual':v?'No disponible':externalPip(s)?'PiP desde el reproductor':'No disponible');
   label.append(input,text);d.append(label);choices.push({s,input,compatible,native});
  }
  const go=document.createElement('button');go.className='button primary';go.textContent='Abrir PiP';
  const cancel=document.createElement('button');cancel.className='button secondary';cancel.textContent='Cancelar';cancel.onclick=()=>d.close();
  d.append(go,cancel);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});
- go.onclick=()=>{const selected=choices.filter(x=>x.input.checked);if(!selected.length){toast('Selecciona una fuente disponible');return;}if(selected.length>1&&selected.some(x=>!x.compatible)){toast('Las fuentes solo individuales deben seleccionarse por separado');return;}d.close();if(selected.length===1)panelPip(selected[0].s);else startCompositePip(selected.map(x=>x.s));};
+ go.onclick=()=>{const selected=choices.filter(x=>x.input.checked);if(!selected.length){toast('Selecciona una fuente disponible');return;}if(selected.length>1&&selected.some(x=>!x.compatible)){toast('Selecciona una sola fuente nativa o varias fuentes combinables');return;}d.close();if(selected.length===1)panelPip(selected[0].s);else startCompositePip(selected.map(x=>x.s));};
  d.showModal();
 }
 async function startCompositePip(selected){
@@ -323,7 +325,7 @@ function startPlayer(s,wrap,card,options={}){
     const player=new Twitch.Player(host.id,{channel:source.channel,parent:[location.hostname],width:'100%',height:'100%',autoplay:true,muted:s.muted});
     entry.player=player;
     const status=(label,mode)=>{if(players.get(s.id)===entry)setPanelStatus(currentState(),label,mode)};
-    player.addEventListener(Twitch.Player.READY,()=>{if(players.get(s.id)!==entry)return;player.setMuted(s.muted);status('● TWITCH · CONECTADO','waiting')});
+    player.addEventListener(Twitch.Player.READY,()=>{if(players.get(s.id)!==entry)return;permitExternalPip(host.querySelector('iframe')||document.getElementById(host.id)?.querySelector('iframe'));player.setMuted(s.muted);status('● TWITCH · CONECTADO','waiting')});
     player.addEventListener(Twitch.Player.PLAYING,()=>status('● EN VIVO','live'));
     player.addEventListener(Twitch.Player.OFFLINE,()=>status('● SIN DIRECTO','waiting'));
     player.addEventListener(Twitch.Player.ONLINE,()=>status('● DIRECTO DISPONIBLE','connecting'));
@@ -348,7 +350,7 @@ function startPlayer(s,wrap,card,options={}){
    entry.player=new YT.Player(host.id,{videoId:options.resolvedId||youtubeId(s.url),width:'100%',height:'100%',playerVars:{autoplay:1,controls:1,playsinline:1,rel:0,modestbranding:1},events:{
     onReady:e=>{
      if(players.get(s.id)!==entry)return;
-     if(s.muted)e.target.mute();else e.target.unMute();
+     permitExternalPip(e.target.getIframe?.());if(s.muted)e.target.mute();else e.target.unMute();
      setPanelStatus(state,'● CONECTADO · ESPERANDO VIDEO','waiting');
      entry.watchdogTimer=setInterval(()=>{
       if(players.get(s.id)!==entry)return;
