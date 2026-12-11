@@ -69,21 +69,43 @@ async function panelPip(s){
  if(!video){toast('Esta fuente usa un reproductor externo. Usa su propio botón PiP si está disponible.');return;}
  try{await openVideoPip(video)}catch(e){toast('PiP: '+e.message)}
 }
+function canCompose(v){
+ if(!v||v.readyState<2||!v.videoWidth)return false;
+ try{const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d');x.drawImage(v,0,0,2,2);x.getImageData(0,0,1,1);return true}catch{return false}
+}
 async function combinedPip(){
  if(pipComposite){const p=pipComposite;try{if(document.pictureInPictureElement===p.video)await document.exitPictureInPicture();else if(p.video.webkitPresentationMode==='picture-in-picture')p.video.webkitSetPresentationMode('inline')}catch{}stopCompositePip();return;}
- const sources=streams.filter(s=>players.get(s.id)?.video?.readyState>=2);
- if(!sources.length){toast('PiP combinado requiere vídeos directos activos; los reproductores externos no se pueden capturar.');return;}
- if(sources.length===1){panelPip(sources[0]);return;}
- const canvas=document.createElement('canvas');canvas.width=960;canvas.height=540;
+ let d=document.querySelector('#pipPicker');if(d)d.remove();
+ d=document.createElement('dialog');d.id='pipPicker';d.className='dialog';
+ const heading=document.createElement('h2');heading.textContent='Seleccionar fuentes PiP';d.append(heading);
+ const note=document.createElement('p');note.textContent='Selecciona una fuente para PiP nativo o varias compatibles para combinar.';d.append(note);
+ const choices=[];
+ for(const s of streams){
+  const v=players.get(s.id)?.video, compatible=canCompose(v),native=!!v&&v.readyState>=2&&pipSupported(v);
+  const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:8px;padding:8px 0';
+  const input=document.createElement('input');input.type='checkbox';input.checked=compatible;input.disabled=!compatible&&!native;
+  const text=document.createElement('span');text.textContent=s.name+' · '+(compatible?'Combinable':native?'Solo PiP individual':v?'No disponible':'Usar controles del reproductor externo');
+  label.append(input,text);d.append(label);choices.push({s,input,compatible,native});
+ }
+ const go=document.createElement('button');go.className='button primary';go.textContent='Abrir PiP';
+ const cancel=document.createElement('button');cancel.className='button secondary';cancel.textContent='Cancelar';cancel.onclick=()=>d.close();
+ d.append(go,cancel);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});
+ go.onclick=()=>{const selected=choices.filter(x=>x.input.checked);if(!selected.length){toast('Selecciona una fuente disponible');return;}if(selected.length>1&&selected.some(x=>!x.compatible)){toast('Las fuentes solo individuales deben seleccionarse por separado');return;}d.close();if(selected.length===1)panelPip(selected[0].s);else startCompositePip(selected.map(x=>x.s));};
+ d.showModal();
+}
+async function startCompositePip(selected){
+ const sources=selected.filter(s=>canCompose(players.get(s.id)?.video));
+ if(sources.length<2){if(sources.length)panelPip(sources[0]);else toast('No hay fuentes combinables activas');return;}
+ const canvas=document.createElement('canvas');const cols=sources.length>4?3:2,rows=Math.ceil(sources.length/cols),w=480,h=270;canvas.width=cols*w;canvas.height=rows*h;
  if(!canvas.captureStream){toast('PiP combinado no compatible con este navegador');return;}
- const ctx=canvas.getContext('2d');const cols=sources.length>4?3:2,rows=Math.ceil(sources.length/cols);
- const draw=()=>{ctx.fillStyle='#000';ctx.fillRect(0,0,960,540);sources.forEach((s,i)=>{const v=players.get(s.id)?.video;if(!v||v.readyState<2||!v.videoWidth)return;const w=960/cols,h=540/rows,k=Math.min(w/v.videoWidth,h/v.videoHeight);try{ctx.drawImage(v,(i%cols)*w+(w-v.videoWidth*k)/2,Math.floor(i/cols)*h+(h-v.videoHeight*k)/2,v.videoWidth*k,v.videoHeight*k)}catch{}})};
- let stream;try{draw();stream=canvas.captureStream(15)}catch(e){toast('PiP combinado: la fuente impide capturar vídeo');return;}
+ const ctx=canvas.getContext('2d'),blocked=new WeakSet(),scratch=document.createElement('canvas');scratch.width=w;scratch.height=h;
+ const draw=()=>{ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);sources.forEach((s,i)=>{const v=players.get(s.id)?.video;const row=Math.floor(i/cols),count=Math.min(cols,sources.length-row*cols),x=(cols-count)*w/2+(i%cols)*w,y=row*h;if(!v||v.readyState<2||!v.videoWidth||blocked.has(v))return;try{scratch.width=w;const sc=scratch.getContext('2d');const k=Math.min(w/v.videoWidth,h/v.videoHeight);sc.drawImage(v,(w-v.videoWidth*k)/2,(h-v.videoHeight*k)/2,v.videoWidth*k,v.videoHeight*k);sc.getImageData(0,0,1,1);ctx.drawImage(scratch,x,y)}catch{blocked.add(v);toast('PiP: fuente excluida por restricciones de captura')}})};
+ let stream;try{draw();stream=canvas.captureStream(15)}catch(e){toast('PiP combinado no disponible: '+e.message);return;}
  const video=document.createElement('video');video.muted=true;video.playsInline=true;video.autoplay=true;video.srcObject=stream;video.style.cssText='position:fixed;bottom:0;left:0;width:2px;height:2px;opacity:0.01;pointer-events:none';document.body.append(video);
  pipComposite={video,stream,timer:setInterval(draw,67)};
- video.addEventListener('leavepictureinpicture',stopCompositePip,{once:true});
+ video.addEventListener('leavepictureinpicture',()=>{if(pipComposite?.video===video)stopCompositePip()},{once:true});
  video.addEventListener('webkitpresentationmodechanged',()=>{if(video.webkitPresentationMode==='inline'&&pipComposite?.video===video)stopCompositePip()});
- try{await video.play();await openVideoPip(video);toast('PiP experimental: '+sources.length+' fuentes directas, sin audio')}catch(e){stopCompositePip();toast('PiP combinado no disponible: '+e.message)}
+ try{await video.play();await openVideoPip(video);toast('PiP: '+sources.length+' fuentes, sin audio')}catch(e){stopCompositePip();toast('PiP combinado no disponible: '+e.message)}
 }
 
 function maximize(card){const was=card.classList.contains('full');card.classList.toggle('full',!was);card.classList.toggle('maximized',!was);if(!was)card.scrollIntoView({behavior:'smooth',block:'center'});else card.classList.remove('maximized')}
