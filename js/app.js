@@ -386,13 +386,21 @@ function startPlayer(s,wrap,card,options={}){
 
 
 async function importRemotePlaylist(presetUrl){
- const raw=presetUrl||prompt('Pega la URL pública de la lista .m3u o .m3u8:');
+ const raw=presetUrl||prompt('Pega una URL de Twitch, Kick, YouTube o lista M3U/M3U8:');
  if(!raw)return;
  let url;
  try{
   url=new URL(String(raw ?? '').trim());
   if(!/^https?:$/.test(url.protocol))throw new Error('La dirección debe comenzar con http:// o https://');
  }catch(err){toast(err.message||'URL no válida');return}
+ if(socialSource(url.href)||youtubeId(url.href)||liveHandle(url.href)){
+  const info=document.querySelector('#playlistInfo');info.hidden=true;
+  const source=socialSource(url.href);const channel={name:source?source.channel:'YouTube',url:url.href};
+  if(streams.length>=6){askPanelToReplace(channel);return;}
+  addStream(channel.name,channel.url);
+  const added=streams[streams.length-1];if(!source&&added){const card=dashboard.querySelector('[data-id="'+added.id+'"]');if(card)startPlayer(added,card.querySelector('.player-wrap'),card);}
+  return;
+ }
  const available=6-streams.length;
  if(available<=0){toast('Ya tienes 6 paneles. Elimina uno antes de importar.');return}
  const info=document.querySelector('#playlistInfo');
