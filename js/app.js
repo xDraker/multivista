@@ -68,7 +68,27 @@ function externalPip(s){return !s.capture&&['twitch','kick','youtube'].includes(
 function permitExternalPip(frame){if(!frame)return;const allow=frame.getAttribute('allow')||'';if(!allow.split(';').some(x=>x.trim().split(/\s+/)[0]==='picture-in-picture'))frame.setAttribute('allow',allow+(allow?'; ':'')+'picture-in-picture')}
 async function panelPip(s){
  const video=players.get(s.id)?.video;
- if(!video){const card=dashboard.querySelector('[data-id="'+s.id+'"]');if(externalPip(s)&&card){permitExternalPip(card.querySelector('iframe'));card.scrollIntoView({behavior:'smooth',block:'center'});toast('Toca el vídeo y pulsa PiP en los controles de '+classify(s.url).toUpperCase());}else toast('Inicia la transmisión antes de abrir PiP');return;}
+ if(!video){
+  const card=dashboard.querySelector('[data-id="'+s.id+'"]'),frame=card?.querySelector('iframe');
+  if(!externalPip(s)||!frame){toast('Inicia la transmisión antes de abrir PiP');return;}
+  permitExternalPip(frame);frame.allowFullscreen=true;
+  card.scrollIntoView({behavior:'smooth',block:'center'});
+  const platform=classify(s.url).toUpperCase();
+  const instruction='En '+platform+', toca ⛶ dentro del vídeo y luego el botón PiP de iOS.';
+  // An iframe fullscreen request is not the same as native video fullscreen.
+  // On iOS, leave the native player gesture to the user.
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!ios){
+   const request=frame.requestFullscreen||frame.webkitRequestFullscreen;
+   if(request){try{await request.call(frame);toast('Activa PiP desde los controles de '+platform);return;}catch{}}
+  }
+  const old=card.querySelector('.pip-guide');if(old)old.remove();
+  const guide=document.createElement('div');guide.className='pip-guide';guide.style.cssText='display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface,#172334);color:inherit;font-size:13px;line-height:1.4;border-bottom:1px solid var(--line)';
+  const message=document.createElement('span');message.style.flex='1';message.textContent=instruction;
+  const close=document.createElement('button');close.type='button';close.className='icon-button';close.textContent='×';close.setAttribute('aria-label','Cerrar ayuda PiP');close.onclick=()=>guide.remove();
+  guide.append(message,close);card.querySelector('.player-wrap')?.before(guide);
+  toast(instruction);return;
+ }
  try{await openVideoPip(video)}catch(e){toast('PiP: '+e.message)}
 }
 function canCompose(v){
