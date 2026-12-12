@@ -87,7 +87,7 @@ body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel .cof-next,#cofPanel
 @keyframes cofImminent{0%,49%{color:#fbbf24}50%,100%{color:#f87171}}
 #cofPanel .cof-count.cof-soon,#cofGridCard .cof-count.cof-soon{color:#fbbf24}
 #cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent{color:#f87171;animation:cofImminent 2s steps(1,end) infinite}
-@media(prefers-reduced-motion:reduce){#cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent{animation:none;color:#f87171!important}}
+
 </style><style>
 #cofPanel .cof-next,#cofGridCard .cof-next{white-space:pre-line;line-height:1.5}
 #cofPanel .cof-next:before,#cofGridCard .cof-next:before{display:block;content:'Próximas:'}
@@ -99,7 +99,7 @@ body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel .cof-next,#cofPanel
 .cof-next-second{color:#c4b5fd}
 section:has(.cof-count.cof-soon) .cof-next-first{color:#fbbf24}
 section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite}
-@media(prefers-reduced-motion:reduce){section:has(.cof-count.cof-imminent) .cof-next-first{animation:none;color:#f87171}}
+
 </style><style>
 #cofGridCard .cof-holiday{font-size:10px;color:#ffcc99;font-weight:700;margin-top:3px}
 #cofPanel section[data-day-kind="0"] .cof-current,#cofGridCard section[data-day-kind="0"] .cof-current{color:#c5faff}
@@ -120,9 +120,11 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
 #cofPanel .cof-count,#cofGridCard .cof-count{color:#edf3fb}
 #cofPanel .cof-count.cof-soon,#cofGridCard .cof-count.cof-soon,#cofPanel section:has(.cof-count.cof-soon) .cof-next-first,#cofGridCard section:has(.cof-count.cof-soon) .cof-next-first{color:#fbbf24}
 #cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent,#cofPanel section:has(.cof-count.cof-imminent) .cof-next-first,#cofGridCard section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite}
-@media(prefers-reduced-motion:reduce){#cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent,#cofPanel section:has(.cof-count.cof-imminent) .cof-next-first,#cofGridCard section:has(.cof-count.cof-imminent) .cof-next-first{animation:none;color:#f87171!important}}
+
 </style>
-</head>
+<style>
+#cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent,#cofPanel section:has(.cof-count.cof-imminent) .cof-next-first,#cofGridCard section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite!important}
+</style></head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-mark"><img src="assets/multivista-icon.svg" alt="" width="34" height="34" style="width:100%;height:100%;display:block"></span><span>MULTIVISTA <span class="brand-by">by xDraker</span> | Osvaldo C.<small>LIVE STREAM MONITOR</small></span></div>
@@ -290,7 +292,7 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script src="js/app.js?v=20261212-02"></script>
+  <script src="js/app.js?v=20261212-03"></script>
   <script src="js/f11-layout.js?v=1"></script>
 <script>
 (() => {
@@ -301,7 +303,7 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
  const slots=['normalCofSlot','f11CofSlot'].map(id=>document.getElementById(id)), opacity=['normalCofOpacity','f11CofOpacity'].map(id=>document.getElementById(id));
  let slot=6,half=false;try{slot=Math.max(1,Math.min(6,parseInt(localStorage.getItem('multivista-cof-slot'),10)||6));half=localStorage.getItem('multivista-cof-half')==='1'}catch{}
  let card=null;
- function sync(){const status=source.querySelector('.cof-sync');const synced=status.textContent.startsWith('SHOA ·');status.classList.toggle('is-synced',synced);const clockStatus=source.querySelector('.cof-clock-sync');clockStatus.textContent=status.textContent;clockStatus.classList.toggle('is-synced',synced);if(!card||!card.isConnected)return;card.querySelector('.cof-grid-time').textContent=document.getElementById('cofClockTime').textContent;card.querySelector('.cof-grid-date').textContent=document.getElementById('cofClockDate').textContent;const holiday=card.querySelector('.cof-holiday');holiday.textContent=source.dataset.holiday?'Feriado nacional · '+source.dataset.holiday:source.dataset.calendarReady==='false'?'Calendario de feriados no disponible':'';holiday.hidden=!holiday.textContent;for(const section of card.querySelectorAll('section[data-unit]'))section.dataset.dayKind=source.querySelector('section[data-unit="'+section.dataset.unit+'"]').dataset.dayKind||'';card.querySelector('.cof-clock-sync').textContent=status.textContent;card.querySelector('.cof-clock-sync').classList.toggle('is-synced',synced);card.querySelector('.cof-sync').textContent=status.textContent;card.querySelector('.cof-sync').classList.toggle('is-synced',synced);for(const sel of ['.cof-current','.cof-range','.cof-count','.cof-next']){const a=source.querySelectorAll(sel),b=card.querySelectorAll(sel);a.forEach((el,i)=>{if(sel==='.cof-next')b[i].innerHTML=el.innerHTML;else b[i].textContent=el.textContent;b[i].classList.toggle('cof-soon',el.classList.contains('cof-soon'));b[i].classList.toggle('cof-imminent',el.classList.contains('cof-imminent'))})}}
+ function sync(){const status=source.querySelector('.cof-sync');const synced=status.textContent.startsWith('SHOA ·');status.classList.toggle('is-synced',synced);const clockStatus=source.querySelector('.cof-clock-sync');clockStatus.textContent=status.textContent;clockStatus.classList.toggle('is-synced',synced);if(!card||!card.isConnected)return;card.querySelector('.cof-grid-time').textContent=document.getElementById('cofClockTime').textContent;card.querySelector('.cof-grid-date').textContent=document.getElementById('cofClockDate').textContent;const holiday=card.querySelector('.cof-holiday');holiday.textContent=source.dataset.holiday?'Feriado nacional · '+source.dataset.holiday:source.dataset.calendarReady==='false'?'Calendario de feriados no disponible':'';holiday.hidden=!holiday.textContent;for(const section of card.querySelectorAll('section[data-unit]'))section.dataset.dayKind=source.querySelector('section[data-unit="'+section.dataset.unit+'"]').dataset.dayKind||'';card.querySelector('.cof-clock-sync').textContent=status.textContent;card.querySelector('.cof-clock-sync').classList.toggle('is-synced',synced);card.querySelector('.cof-sync').textContent=status.textContent;card.querySelector('.cof-sync').classList.toggle('is-synced',synced);for(const sel of ['.cof-current','.cof-range','.cof-count','.cof-next']){const a=source.querySelectorAll(sel),b=card.querySelectorAll(sel);a.forEach((el,i)=>{if(sel==='.cof-next'){if(b[i].innerHTML!==el.innerHTML)b[i].innerHTML=el.innerHTML;}else if(b[i].textContent!==el.textContent)b[i].textContent=el.textContent;b[i].classList.toggle('cof-soon',el.classList.contains('cof-soon'));b[i].classList.toggle('cof-imminent',el.classList.contains('cof-imminent'))})}}
  function apply(){const body=document.body, panels=Array.from(dashboard.children).filter(el=>el.matches('.panel')&&el.id!=='cofGridCard');const n=panels.length;
  const ready=mode==='panel'&&body.classList.contains('browser-fullscreen')&&body.classList.contains('cof-enabled')&&n<6&&!panels.some(el=>el.matches('.wide,.full,.tall,.small'));
  if(body.classList.contains('cof-half')!==half)body.classList.toggle('cof-half',half);for(const b of slots){b.textContent='Posición COF: Panel '+slot;b.hidden=mode!=='panel';b.disabled=b.hidden}for(const b of opacity){b.textContent='Fondo COF: '+(half?'50 % transparente':'Sólido');b.hidden=mode==='panel';b.disabled=b.hidden}
