@@ -129,7 +129,7 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
   <header class="topbar">
     <div class="brand"><span class="brand-mark"><img src="assets/multivista-icon.svg" alt="" width="34" height="34" style="width:100%;height:100%;display:block"></span><span>MULTIVISTA <span class="brand-by">by xDraker</span> | Osvaldo C.<small>LIVE STREAM MONITOR</small></span></div>
     <div class="top-actions">
-      <div id="f11OptionsWrap"><button id="f11OptionsBtn" class="button secondary" type="button" aria-expanded="false" aria-controls="f11Options">⚙ Opciones</button><div id="f11Options" class="toolbar-menu" hidden><button id="f11ReloadBtn" class="button secondary" type="button">↻ Recargar Multivista</button><button id="f11ClockBtn" class="button secondary" type="button">🕒 Reloj SHOA</button><button id="f11ClockBackground" class="button secondary" type="button">Fondo SHOA: Transparente</button><button id="f11CofBtn" class="button secondary" type="button">Modo COF</button><button id="f11CofPresentation" class="button secondary" type="button">COF: Separado</button><button id="f11CofSlot" class="button secondary" type="button">Posición COF: 6</button><button id="f11CofOpacity" class="button secondary" type="button">Fondo COF: Sólido</button><button id="f11EditBtn" class="button secondary" type="button" aria-pressed="false">✥ Editar posición y tamaño</button><button id="f11ResetBtn" class="button secondary" type="button">Restablecer posiciones y tamaños</button></div></div><button id="f11DoneBtn" class="button secondary" type="button">✓ Terminar edición</button>
+      <div id="f11OptionsWrap"><button id="f11OptionsBtn" class="button secondary" type="button" aria-expanded="false" aria-controls="f11Options">⚙ Opciones</button><div id="f11Options" class="toolbar-menu" hidden><button id="f11ReloadBtn" class="button secondary" type="button">↻ Recargar Multivista</button><button id="f11ForceReloadBtn" class="button secondary" type="button">⟳ Recarga forzada</button><button id="f11ClockBtn" class="button secondary" type="button">🕒 Reloj SHOA</button><button id="f11ClockBackground" class="button secondary" type="button">Fondo SHOA: Transparente</button><button id="f11CofBtn" class="button secondary" type="button">Modo COF</button><button id="f11CofPresentation" class="button secondary" type="button">COF: Separado</button><button id="f11CofSlot" class="button secondary" type="button">Posición COF: 6</button><button id="f11CofOpacity" class="button secondary" type="button">Fondo COF: Sólido</button><button id="f11EditBtn" class="button secondary" type="button" aria-pressed="false">✥ Editar posición y tamaño</button><button id="f11ResetBtn" class="button secondary" type="button">Restablecer posiciones y tamaños</button></div></div><button id="f11DoneBtn" class="button secondary" type="button">✓ Terminar edición</button>
       <span id="streamCount" class="count">0 / 6 PANELES</span>
       <button id="fullscreenBtn" class="button secondary" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
       <button id="pipBtn" class="button secondary" type="button" title="Picture-in-Picture Multivista" aria-label="Picture-in-Picture Multivista">▣</button>
@@ -168,6 +168,8 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
         <div class="toolbar-dropdown">
           <button id="optionsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="optionsMenu">⚙ Opciones ▾</button>
           <div class="toolbar-menu" id="optionsMenu" hidden>
+            <button id="normalReloadBtn" class="button secondary" type="button">↻ Recargar Multivista</button>
+            <button id="normalForceReloadBtn" class="button secondary" type="button">⟳ Recarga forzada</button>
             <button id="clockOptionBtn" class="button secondary" type="button" aria-pressed="true">Reloj SHOA: Activado</button>
             <button id="cofPresentation" class="button secondary" type="button">COF: Separado</button><button id="normalCofSlot" class="button secondary" type="button">Posición COF: 6</button><button id="normalCofOpacity" class="button secondary" type="button">Fondo COF: Sólido</button>
             <button id="cofToggleBtn" class="button secondary" type="button" aria-pressed="false">Modo COF: Desactivado</button>
@@ -292,7 +294,7 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script src="js/app.js?v=20261212-03"></script>
+  <script src="js/app.js?v=20261212-04"></script>
   <script src="js/f11-layout.js?v=1"></script>
 <script>
 (() => {
@@ -317,7 +319,13 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
  for(const b of opacity)b.addEventListener('click',()=>{half=!half;try{localStorage.setItem('multivista-cof-half',half?'1':'0')}catch{}apply()});
  new MutationObserver(apply).observe(dashboard,{childList:true});new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']});setInterval(sync,250);apply();
 })();
-</script><script>document.getElementById('f11ReloadBtn').addEventListener('click',()=>document.getElementById('reloadPageBtn').click());</script>
+</script><script>for(const id of ['f11ReloadBtn','normalReloadBtn'])document.getElementById(id).addEventListener('click',()=>document.getElementById('reloadPageBtn').click());
+async function forceMultivistaReload(){
+ const url=new URL(location.href);url.searchParams.set('_reload',Date.now().toString());
+ try{await fetch(url.href,{cache:'reload',credentials:'same-origin'});}catch{}
+ location.replace(url.href);
+}
+for(const id of ['f11ForceReloadBtn','normalForceReloadBtn'])document.getElementById(id).addEventListener('click',forceMultivistaReload);</script>
 <script>
 (() => {
  const body=document.body;
