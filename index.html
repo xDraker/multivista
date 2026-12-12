@@ -92,13 +92,13 @@ body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel .cof-next,#cofPanel
 #cofPanel .cof-next,#cofGridCard .cof-next{white-space:pre-line;line-height:1.5}
 #cofPanel .cof-next:before,#cofGridCard .cof-next:before{display:block;content:'Próximas:'}
 #cofPanel .cof-next::first-line,#cofGridCard .cof-next::first-line{color:#edf3fb}
-#cofPanel section:has(.cof-count.cof-soon) .cof-next::first-line,#cofGridCard section:has(.cof-count.cof-soon) .cof-next::first-line{color:#fbbf24}
+#cofPanel section[data-unit]:has(> .cof-unit > .cof-count.cof-soon) .cof-next::first-line,#cofGridCard section[data-unit]:has(> .cof-unit > .cof-count.cof-soon) .cof-next::first-line{color:#fbbf24}
 </style><style>
 #cofPanel .cof-next span,#cofGridCard .cof-next span{display:block}
 .cof-next-first{color:#6ee7b7}
 .cof-next-second{color:#c4b5fd}
-section:has(.cof-count.cof-soon) .cof-next-first{color:#fbbf24}
-section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite}
+section[data-unit]:has(> .cof-unit > .cof-count.cof-soon) .cof-next-first{color:#fbbf24}
+section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite}
 
 </style><style>
 #cofGridCard .cof-holiday{font-size:10px;color:#ffcc99;font-weight:700;margin-top:3px}
@@ -118,12 +118,12 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
 #cofPanel section[data-day-kind="1"] .cof-current,#cofGridCard section[data-day-kind="1"] .cof-current{color:#ffff99!important}
 #cofPanel section[data-day-kind="2"] .cof-current,#cofGridCard section[data-day-kind="2"] .cof-current{color:#ffcc99!important}
 #cofPanel .cof-count,#cofGridCard .cof-count{color:#edf3fb}
-#cofPanel .cof-count.cof-soon,#cofGridCard .cof-count.cof-soon,#cofPanel section:has(.cof-count.cof-soon) .cof-next-first,#cofGridCard section:has(.cof-count.cof-soon) .cof-next-first{color:#fbbf24}
-#cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent,#cofPanel section:has(.cof-count.cof-imminent) .cof-next-first,#cofGridCard section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite}
+#cofPanel .cof-count.cof-soon,#cofGridCard .cof-count.cof-soon,#cofPanel section[data-unit]:has(> .cof-unit > .cof-count.cof-soon) .cof-next-first,#cofGridCard section[data-unit]:has(> .cof-unit > .cof-count.cof-soon) .cof-next-first{color:#fbbf24}
+#cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent,#cofPanel section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first,#cofGridCard section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite}
 
 </style>
 <style>
-#cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent,#cofPanel section:has(.cof-count.cof-imminent) .cof-next-first,#cofGridCard section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite!important}
+#cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent,#cofPanel section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first,#cofGridCard section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite!important}
 </style></head>
 <body>
   <header class="topbar">
@@ -294,7 +294,7 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script src="js/app.js?v=20261212-04"></script>
+  <script src="js/app.js?v=20261212-05"></script>
   <script src="js/f11-layout.js?v=1"></script>
 <script>
 (() => {
