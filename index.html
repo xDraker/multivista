@@ -113,6 +113,15 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
 #cofGridCard section{padding:3px 0}
 @container (max-height:340px){#cofGridCard .cof-grid-clock{gap:4px;margin-bottom:2px}#cofGridCard .cof-grid-time{font-size:clamp(12px,8cqh,28px)}#cofGridCard .cof-weather-now{font-size:clamp(12px,7cqh,24px)}#cofGridCard .cof-count{font-size:clamp(12px,7cqh,24px)}#cofGridCard .cof-heading,#cofGridCard .cof-unit,#cofGridCard .cof-current{font-size:clamp(8px,4cqh,12px)}#cofGridCard .cof-range,#cofGridCard .cof-next,#cofGridCard .cof-weather-title,#cofGridCard .cof-weather-condition,#cofGridCard .cof-weather-humidity,#cofGridCard .cof-grid-date,#cofGridCard .cof-clock-sync,#cofGridCard .cof-weather-values{font-size:clamp(7px,3.2cqh,10px)!important;line-height:1.15}#cofGridCard .cof-next{line-height:1.2}#cofGridCard section{padding:2px 0}}
 </style><style>.toolbar-actions .toolbar-dropdown:has(.toolbar-menu:not([hidden])){z-index:1100}</style>
+<style>
+#cofPanel section[data-day-kind="0"] .cof-current,#cofGridCard section[data-day-kind="0"] .cof-current{color:#c5faff!important}
+#cofPanel section[data-day-kind="1"] .cof-current,#cofGridCard section[data-day-kind="1"] .cof-current{color:#ffff99!important}
+#cofPanel section[data-day-kind="2"] .cof-current,#cofGridCard section[data-day-kind="2"] .cof-current{color:#ffcc99!important}
+#cofPanel .cof-count,#cofGridCard .cof-count{color:#edf3fb}
+#cofPanel .cof-count.cof-soon,#cofGridCard .cof-count.cof-soon,#cofPanel section:has(.cof-count.cof-soon) .cof-next-first,#cofGridCard section:has(.cof-count.cof-soon) .cof-next-first{color:#fbbf24}
+#cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent,#cofPanel section:has(.cof-count.cof-imminent) .cof-next-first,#cofGridCard section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite}
+@media(prefers-reduced-motion:reduce){#cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent,#cofPanel section:has(.cof-count.cof-imminent) .cof-next-first,#cofGridCard section:has(.cof-count.cof-imminent) .cof-next-first{animation:none;color:#f87171!important}}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -281,7 +290,7 @@ section:has(.cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s st
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script src="js/app.js?v=20261212-01"></script>
+  <script src="js/app.js?v=20261212-02"></script>
   <script src="js/f11-layout.js?v=1"></script>
 <script>
 (() => {
