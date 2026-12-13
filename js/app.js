@@ -30,7 +30,7 @@ function watchLive(s,entry){
 }
 function socialSource(url){try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))return null;const h=u.hostname.toLowerCase();const kind=['twitch.tv','www.twitch.tv','m.twitch.tv'].includes(h)?'twitch':['kick.com','www.kick.com'].includes(h)?'kick':null;const channel=u.pathname.match(/^\/([a-z0-9_][a-z0-9_-]*)\/?$/i)?.[1];if(kind&&channel&&!['directory','videos','settings','search','browse','following','categories','subscriptions','login','signup','about','downloads'].includes(channel.toLowerCase()))return {kind,channel};}catch{}return null}
 function classify(url){const social=socialSource(url);if(social)return social.kind;if(liveHandle(url)||youtubeId(url))return'youtube';if(/\/api\/stream\/whep\/[a-z0-9_-]+(?:\?|$)/i.test(url))return'whep';if(/\.m3u8?(?:$|[?#])/i.test(url))return'hls';if(/\.ts(?:$|[?#])/i.test(url))return'mpegts';return'video'}
-function save(){localStorage.setItem(STORE,JSON.stringify(streams.map(({id,name,url,size,tall,muted,capture,crop})=>({id,name,url,size,tall,muted,capture:Boolean(capture),crop}))));}
+function save(){localStorage.setItem(STORE,JSON.stringify(streams.map(({id,name,url,size,tall,muted,capture,crop,captureMode})=>({id,name,url,size,tall,muted,capture:Boolean(capture),crop,captureMode}))));}
 function load(){try{streams=JSON.parse(localStorage.getItem(STORE)||'[]').slice(0,6)}catch{streams=[]}streams.forEach(migrateLive);save();render()}
 function addStream(name,url){if(streams.length>=6){toast('Máximo de 6 paneles');return}if(!url||!/^https?:\/\//i.test(url)){toast('Introduce una URL válida (http o https)');return}streams.push({id:id(),name:name.trim()||'Transmisión '+(streams.length+1),url,size:'medium',tall:false,muted:true});save();render();const added=streams[streams.length-1];if(socialSource(added.url)){const card=dashboard.querySelector('[data-id="'+added.id+'"]');if(card)startPlayer(added,card.querySelector('.player-wrap'),card)}toast('Panel agregado')}
 function removeStream(pid){destroyPlayer(pid);const card=dashboard.querySelector('[data-id="'+pid+'"]');card?.querySelector('.player-wrap')?.replaceChildren();streams=streams.filter(s=>s.id!==pid);save();render();toast('Panel cerrado y transmisión detenida')}
@@ -42,7 +42,7 @@ const head=document.createElement('div');head.className='panel-head';head.innerH
 const tools=head.querySelector('.panel-tools');const addTool=(label,title,fn)=>{const b=document.createElement('button');b.className='icon-button';b.textContent=label;b.title=title;b.onclick=fn;tools.append(b)};
 addTool('↻','Recargar transmisión',()=>{startPlayer(s,wrap,card);toast('Recargando '+s.name)});addTool(s.muted?'🔇':'🔊','Activar o silenciar audio',()=>toggleMute(s));addTool(s.fit==='fill'?'▧':'◫',s.fit==='fill'?'Ajuste individual: Llenar sin deformar':'Ajuste individual: Proporcional',e=>togglePanelFit(s,card,e.currentTarget));if(s.capture)addTool('⌗','Recortar área de captura',()=>openCaptureCrop(s));addTool('▣','Picture-in-Picture',()=>panelPip(s));addTool('⛶','Maximizar panel',()=>maximize(card));addTool('×','Quitar panel',()=>removeStream(s.id));
 const wrap=document.createElement('div');wrap.className='player-wrap';wrap.id='player-'+s.id;const placeholder=document.createElement('div');placeholder.className='placeholder';placeholder.innerHTML='<b>▶</b>Presiona reproducir para iniciar';const play=document.createElement('button');play.className='button primary';play.textContent='▶ Reproducir';play.onclick=()=>startPlayer(s,wrap,card);placeholder.append(document.createElement('br'),play);wrap.append(placeholder);if(liveNodes.has(s.id)){wrap.innerHTML='';liveNodes.get(s.id).forEach(node=>wrap.append(node));}
-const foot=document.createElement('div');foot.className='panel-foot';const type=s.capture?'CAPTURA':classify(s.url).toUpperCase();const urlText=document.createElement('span');urlText.textContent=s.capture?'VENTANA / PANTALLA':type+' · '+(new URL(s.url).hostname);const change=document.createElement('button');change.textContent='Cambiar fuente';change.onclick=()=>changeSource(s);foot.append(urlText,change);card.append(head,wrap,foot);dashboard.append(card);
+const foot=document.createElement('div');foot.className='panel-foot';const type=s.capture?'CAPTURA':classify(s.url).toUpperCase();const urlText=document.createElement('span');urlText.textContent=s.capture?(s.captureMode==='web'?'REPRODUCTOR WEB':'VENTANA / PANTALLA'):type+' · '+(new URL(s.url).hostname);const change=document.createElement('button');change.textContent='Cambiar fuente';change.onclick=()=>changeSource(s);foot.append(urlText,change);card.append(head,wrap,foot);dashboard.append(card);
 card.addEventListener('dragstart',e=>{if(!editMode){e.preventDefault();return}card.classList.add('dragging');e.dataTransfer.setData('text/plain',s.id)});card.addEventListener('dragend',()=>card.classList.remove('dragging'));card.addEventListener('dragover',e=>{if(editMode)e.preventDefault()});card.addEventListener('drop',e=>{if(!editMode)return;e.preventDefault();const from=e.dataTransfer.getData('text/plain'),to=s.id;const a=streams.findIndex(x=>x.id===from),b=streams.findIndex(x=>x.id===to);if(a<0||b<0)return;const [m]=streams.splice(a,1);streams.splice(b,0,m);const dragged=dashboard.querySelector('[data-id="'+from+'"]');const target=dashboard.querySelector('[data-id="'+to+'"]');if(dragged&&target){const rect=target.getBoundingClientRect();if(e.clientY>rect.top+rect.height/2)target.after(dragged);else target.before(dragged)}save()});
 }document.querySelector('#editBtn').textContent=editMode?'Terminar edición':'Editar diseño';document.body.classList.toggle('edit-mode',editMode)}
 function togglePanelFit(s,card,button){s.fit=s.fit==='fill'?'contain':'fill';card.classList.toggle('fit-fill',s.fit==='fill');card.classList.toggle('fit-contain',s.fit==='contain');button.textContent=s.fit==='fill'?'▧':'◫';button.title=s.fit==='fill'?'Ajuste individual: Llenar sin deformar':'Ajuste individual: Proporcional';button.setAttribute('aria-label',button.title);save();toast(s.fit==='fill'?'Panel ajustado para llenar sin deformar':'Panel ajustado a proporción original')}
@@ -347,15 +347,15 @@ function attachCaptureStream(s,wrap,state,card,stream){
  video.addEventListener('volumechange',()=>{const muted=video.muted;if(s.muted!==muted){s.muted=muted;save();updateMuteButton(s,card)}});
  setPanelStatus(state,'● CAPTURANDO VENTANA / PANTALLA','live');
 }
-async function addCapturePanel(){
+async function addCapturePanel(mode='screen'){
  if(streams.length>=6){toast('Máximo de 6 paneles. Libera uno antes de capturar.');return;}
  if(!navigator.mediaDevices?.getDisplayMedia){toast('La captura requiere Chrome o Edge y una conexión HTTPS');return;}
  try{
-  const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
-  const item={id:id(),name:'Captura de pantalla',url:'https://multivista.local/capture',capture:true,size:'medium',tall:false,muted:false};
+  const stream=await navigator.mediaDevices.getDisplayMedia(mode==='web'?{video:{displaySurface:'browser',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:true,preferCurrentTab:false,selfBrowserSurface:'exclude'}:{video:true,audio:true});
+  const item={id:id(),name:mode==='web'?'Reproductor web':'Captura de pantalla',captureMode:mode,url:'https://multivista.local/capture',capture:true,size:'medium',tall:false,muted:false};
   streams.push(item);save();render();
   const card=dashboard.querySelector('[data-id="'+item.id+'"]'),wrap=card?.querySelector('.player-wrap');
-  if(card&&wrap)attachCaptureStream(item,wrap,card.querySelector('.panel-state'),card,stream);
+  if(card&&wrap){attachCaptureStream(item,wrap,card.querySelector('.panel-state'),card,stream);if(mode==='web'){const v=players.get(item.id)?.video;const ready=()=>{if(players.get(item.id)?.video===v&&v.videoWidth)openCaptureCrop(item)};if(v.readyState>=2)ready();else v.addEventListener('loadeddata',ready,{once:true});}}else stream.getTracks().forEach(t=>t.stop());
  }catch(error){if(error.name!=='NotAllowedError')toast('Error de captura: '+error.message);}
 }
 function startPlayer(s,wrap,card,options={}){
@@ -367,7 +367,7 @@ function startPlayer(s,wrap,card,options={}){
   const captureStream=options.captureStream;
   if(captureStream){attachCaptureStream(s,wrap,state,card,captureStream);return;}
   if(!navigator.mediaDevices?.getDisplayMedia){setPanelStatus(state,'● CAPTURA NO DISPONIBLE','error');toast('Usa Chrome o Edge en una conexión HTTPS para capturar ventanas');return;}
-  navigator.mediaDevices.getDisplayMedia({video:true,audio:true}).then(stream=>attachCaptureStream(s,wrap,state,card,stream)).catch(error=>{if(error.name!=='NotAllowedError')toast('No se pudo iniciar la captura: '+error.message);setPanelStatus(state,'● CAPTURA CANCELADA','disconnected')});
+  navigator.mediaDevices.getDisplayMedia(s.captureMode==='web'?{video:{displaySurface:'browser',frameRate:{ideal:30}},audio:true,selfBrowserSurface:'exclude'}:{video:true,audio:true}).then(stream=>attachCaptureStream(s,wrap,state,card,stream)).catch(error=>{if(error.name!=='NotAllowedError')toast('No se pudo iniciar la captura: '+error.message);setPanelStatus(state,'● CAPTURA CANCELADA','disconnected')});
   return;
  }
  const kind=classify(s.url);
@@ -768,7 +768,8 @@ document.querySelector('#refreshChannelsBtn').onclick=()=>showRemoteChannels(act
 
 
 document.querySelector('#addBtn').onclick=toggleDialog;
-document.querySelector('#captureScreenBtn').onclick=addCapturePanel;
+document.querySelector('#captureScreenBtn').onclick=()=>addCapturePanel();
+document.querySelector('#captureWebPlayerBtn').onclick=()=>addCapturePanel('web');
 document.querySelector('#playAllBtn').onclick=()=>{let started=0;for(const s of streams){const card=dashboard.querySelector('[data-id=\"'+s.id+'\"]'),wrap=card?.querySelector('.player-wrap');if(card&&wrap){startPlayer(s,wrap,card);started++}}toast(started?'Iniciando '+started+' transmisiones':'No hay paneles para reproducir')};
 document.querySelector('#closeAllBtn').onclick=()=>{if(!streams.length){toast('No hay paneles abiertos');return}for(const s of streams)destroyPlayer(s.id);streams=[];save();render();toast('Todos los paneles cerrados')};
 document.querySelector('#stopAllBtn').onclick=()=>{if(!streams.length){toast('No hay paneles para detener');return}for(const s of streams){destroyPlayer(s.id);const card=dashboard.querySelector('[data-id="'+s.id+'"]'),wrap=card?.querySelector('.player-wrap');if(wrap){wrap.replaceChildren();const placeholder=document.createElement('div');placeholder.className='placeholder';placeholder.innerHTML='<b>▶</b>Reproducción detenida';const play=document.createElement('button');play.className='button primary';play.textContent='▶ Reproducir';play.onclick=()=>startPlayer(s,wrap,card);placeholder.append(document.createElement('br'),play);wrap.append(placeholder)}const state=card?.querySelector('.panel-state');if(state)setPanelStatus(state,'● DETENIDO','disconnected')}toast('Todas las transmisiones detenidas')};document.querySelector('#emptyAddBtn').onclick=toggleDialog;document.querySelector('#closeDialog').onclick=()=>{if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')};document.querySelector('#cancelDialog').onclick=()=>{if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')};
