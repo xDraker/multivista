@@ -1,0 +1,19 @@
+const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'..');
+(async()=>{
+ const s=http.createServer((q,r)=>{const n=new URL(q.url,'http://localhost').pathname.slice(1)||'index.html';const f=path.join(root,n);if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404).end();return}r.setHeader('content-type',({'.js':'text/javascript','.css':'text/css','.html':'text/html; charset=utf-8','.svg':'image/svg+xml'})[path.extname(n)]||'application/octet-stream');r.end(fs.readFileSync(f));});await new Promise(ok=>s.listen(0,'127.0.0.1',ok));
+ let b;try{
+ b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});const p=await b.newPage({viewport:{width:1280,height:720}});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{localStorage.setItem('multivista-cof','1');localStorage.setItem('multivista-cof-presentation','integrated')});
+ await p.route(/https:\/\//,r=>{const u=r.request().url();const headers={'access-control-allow-origin':'*'};if(u.endsWith('/api/time'))return r.fulfill({headers,json:{unixMs:Date.now(),synchronized:true}});if(u.endsWith('/api/weather/current'))return r.fulfill({headers,json:{ok:true,observation:{temperature:13.4,humidity:93,epoch:Date.now()},sky:{epoch:Date.now(),cloudOctas:8,weatherCode:3}}});if(u.includes('date.nager.at'))return r.fulfill({headers,json:[{date:'2026-12-25',localName:'Navidad',global:true,types:['Public']}]});return r.abort()});
+ await p.goto('http://127.0.0.1:'+s.address().port+'/');assert.equal(await p.locator('#cofPanel').isVisible(),false);assert.equal(await p.locator('#ledriumBtn').count(),1);
+ await p.keyboard.press('F11');await p.locator('#cofPanel').waitFor({state:'visible'});
+ for(const [w,h] of [[1280,720],[1366,768],[1600,900],[1920,1080],[2560,1440],[3840,2160],[390,844]]){
+  await p.setViewportSize({width:w,height:h});const dims=await p.locator('#cofPanel').evaluate(x=>({right:x.getBoundingClientRect().right,left:x.getBoundingClientRect().left,content:x.scrollWidth,client:x.clientWidth}));
+  assert.ok(dims.left>=0&&dims.right<=w+1&&dims.content<=dims.client+1,JSON.stringify({w,h,...dims}));
+ }
+ assert.match(await p.locator('#cofPanel .cof-weather-condition').innerText(),/Cubierto/);
+ assert.ok(await p.locator('#cofPanel .cof-sync').isVisible());assert.deepEqual(errors,[]);
+ console.log('Chromium: ventana normal, evento F11 y 7 resoluciones; clima y controles preservados');
+ }finally{await b?.close();s.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});
