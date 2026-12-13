@@ -54,7 +54,7 @@ setInterval(()=>{for(const s of streams)syncMuteState(s)},500)
 
 let pipComposite=null;
 function stopCompositePip(){
- const p=pipComposite;if(!p)return;pipComposite=null;if(p.cof){document.body.classList.remove('cof-pip-active');document.querySelectorAll('.cof-pip-option').forEach(b=>b.textContent='▣ PiP Modo COF');}clearInterval(p.timer);p.stream.getTracks().forEach(t=>t.stop());p.video.remove();
+ const p=pipComposite;if(!p)return;pipComposite=null;if(p.cof){p.video.pause();p.video.srcObject=null;document.body.classList.remove('cof-pip-active');document.querySelectorAll('.cof-pip-option').forEach(b=>b.textContent='▣ PiP Modo COF');}clearInterval(p.timer);p.stream.getTracks().forEach(t=>t.stop());p.video.remove();
 }
 function pipSupported(video){return !!(video&&(video.requestPictureInPicture&&document.pictureInPictureEnabled||video.webkitSetPresentationMode&&video.webkitSupportsPresentationMode?.('picture-in-picture')))}
 async function openVideoPip(video){
@@ -96,7 +96,9 @@ function canCompose(v){
  try{const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d');x.drawImage(v,0,0,2,2);x.getImageData(0,0,1,1);return true}catch{return false}
 }
 function cofPipAvailable(){const b=document.body.classList;return b.contains('cof-enabled')}
+let cofPipBusy=false;
 async function openCofPip(){
+ if(cofPipBusy)return;cofPipBusy=true;try{
  if(pipComposite){const same=pipComposite.cof;await combinedPip();if(same)return;}
  if(!cofPipAvailable())document.getElementById('cofToggleBtn')?.click();
  if(!cofPipAvailable()){toast('No se pudo activar Modo COF');return;}
@@ -111,11 +113,15 @@ async function openCofPip(){
   line(get('#cofClockTime'),20,48,40);line(get('#cofClockDate'),20,72,15);line(get('.cof-sync'),20,92,12,get('.cof-sync').startsWith('SHOA ·')?'#39c889':'#fbbf24');
   line(get('.cof-weather-now'),620,43,30,'#edf3fb','right',250);line('Santiago de Chile',620,64,14,'#fcd34d','right',250);
   line('Mín. '+get('.cof-weather-min')+'  Máx. '+get('.cof-weather-max'),620,83,13,'#edf3fb','right',260);
-  line(get('.cof-weather-condition')+' '+get('.cof-weather-humidity'),620,101,12,'#edf3fb','right',260);
+  const icon=root.querySelector('.cof-weather-icon');
+  if(icon?.complete&&icon.naturalWidth>0)ctx.drawImage(icon,375,24,38,38);
+  const weather=root.querySelector('.cof-weather-condition');
+  const source=weather?.dataset.source;
+  line((weather?.textContent??'')+(source==='SACLIM'?' · DMC':source==='Open-Meteo'?' · estim. Open-Meteo':''),620,101,12,'#edf3fb','right',270);
   line('MODO COF',320,127,19,'#7dd3fc','center');
   root.querySelectorAll('section[data-unit]').forEach((section,i)=>{
    const y=150+i*157,c=section.querySelector('.cof-count'),urgent=c?.classList.contains('cof-imminent'),soon=c?.classList.contains('cof-soon');
-   const alert=urgent?(matchMedia('(prefers-reduced-motion: reduce)').matches||Math.floor(Date.now()/1000)%2===1?'#f87171':'#fbbf24'):soon?'#fbbf24':null;
+   const alert=urgent?(section.style.getPropertyValue('--cof-alert-phase')||'#fbbf24'):soon?'#fbbf24':null;
    const dayColor=({'0':'#c5faff','1':'#ffff99','2':'#ffcc99'})[section.dataset.dayKind]||'#edf3fb';
    ctx.fillStyle='#26344a';ctx.fillRect(20,y-8,600,1);
    line(i===0?'U4':'U14 / U15',20,y+20,22,'#fb923c');line(c?.textContent||'',620,y+20,28,alert||'#edf3fb','right',250);
@@ -130,8 +136,10 @@ async function openCofPip(){
  pipComposite={cof:true,video,stream,timer:setInterval(draw,200)};document.body.classList.add('cof-pip-active');document.querySelectorAll('.cof-pip-option').forEach(b=>b.textContent='▣ Cerrar PiP COF');
  video.addEventListener('leavepictureinpicture',()=>{if(pipComposite?.video===video)stopCompositePip()});
  video.addEventListener('webkitpresentationmodechanged',()=>{if(video.webkitPresentationMode==='inline'&&pipComposite?.video===video)stopCompositePip()});
- try{await video.play();await openVideoPip(video)}catch(e){stopCompositePip();toast('PiP COF: '+e.message)}
+ try{await video.play();if(pipComposite?.video!==video)return;await openVideoPip(video)}catch(e){if(pipComposite?.video===video)stopCompositePip();toast('PiP COF: '+e.message)}
+ }finally{cofPipBusy=false;}
 }
+window.addEventListener('pagehide',()=>{if(pipComposite?.cof)stopCompositePip()});
 document.addEventListener('click',e=>{if(e.target.closest('.cof-pip-btn,.cof-pip-option'))openCofPip()});
 async function combinedPip(){
  if(pipComposite){const p=pipComposite;try{if(document.pictureInPictureElement===p.video)await document.exitPictureInPicture();else if(p.video.webkitPresentationMode==='picture-in-picture')p.video.webkitSetPresentationMode('inline')}catch{}stopCompositePip();return;}
