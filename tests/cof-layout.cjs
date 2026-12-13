@@ -7,7 +7,17 @@ const root=path.join(__dirname,'..');
  const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{localStorage.setItem('multivista-cof','1');localStorage.setItem('multivista-cof-presentation','integrated')});
  await p.route(/https:\/\//,r=>{const u=r.request().url();const headers={'access-control-allow-origin':'*'};if(u.endsWith('/api/time'))return r.fulfill({headers,json:{unixMs:Date.now(),synchronized:true}});if(u.endsWith('/api/weather/current'))return r.fulfill({headers,json:{ok:true,observation:{temperature:13.4,humidity:93,epoch:Date.now()},sky:{epoch:Date.now(),cloudOctas:8,weatherCode:3}}});if(u.includes('date.nager.at'))return r.fulfill({headers,json:[{date:'2026-12-25',localName:'Navidad',global:true,types:['Public']}]});return r.abort()});
  await p.goto('http://127.0.0.1:'+s.address().port+'/');assert.equal(await p.locator('#cofPanel').isVisible(),false);assert.equal(await p.locator('#ledriumBtn').count(),1);
+ assert.equal(await p.locator('.cof-scale-option').first().innerText(),'Escala COF: 200 %');
  await p.keyboard.press('F11');await p.locator('#cofPanel').waitFor({state:'visible'});
+ const geometry=()=>p.locator('#dashboard').evaluate(d=>[...d.children].filter(e=>e.id!=='cofGridCard').map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));
+ const before=await geometry();
+ await p.locator('#f11OptionsBtn').click();
+ await p.locator('#f11Options .cof-scale-option').click();
+ await p.waitForFunction(()=>localStorage.getItem('multivista-cof-scale')==='100');
+ await p.locator('#f11Options .cof-scale-option').click();
+ await p.waitForFunction(()=>localStorage.getItem('multivista-cof-scale')==='125');
+ await p.locator('#f11OptionsBtn').click();
+ assert.deepEqual(await geometry(),before);
  for(const [w,h] of [[1280,720],[1366,768],[1600,900],[1920,1080],[2560,1440],[3840,2160],[390,844]]){
   await p.setViewportSize({width:w,height:h});const dims=await p.locator('#cofPanel').evaluate(x=>({right:x.getBoundingClientRect().right,left:x.getBoundingClientRect().left,content:x.scrollWidth,client:x.clientWidth}));
   assert.ok(dims.left>=0&&dims.right<=w+1&&dims.content<=dims.client+1,JSON.stringify({w,h,...dims}));
