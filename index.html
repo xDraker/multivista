@@ -203,13 +203,12 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
   <aside id="cofPanel" aria-label="Franjas operacionales"><button type="button" class="cof-pip-btn" title="Picture-in-Picture COF" aria-label="Picture-in-Picture COF">▣ PiP</button><div id="cofIntegratedClock"><div class="cof-clock-block"><div id="cofClockTime" class="shoa-clock-time">--:--:--</div><div id="cofClockDate" class="shoa-clock-date"></div><div class="cof-clock-sync"></div></div><div class="cof-weather"><div class="cof-weather-title">El Tiempo<br>Santiago de Chile</div><div class="cof-weather-values"><strong class="cof-weather-now">-- °C</strong><span>Mín. <b class="cof-weather-min">--</b></span><span>Máx. <b class="cof-weather-max">--</b></span></div><img class="cof-weather-icon" src="assets/weather/unknown.svg" alt="" width="32" height="32"><div class="cof-weather-condition">--</div><div class="cof-weather-humidity" style="font-size:11px"></div><div class="cof-weather-status">Open-Meteo · esperando datos</div></div></div><div class="cof-heading"><span class="cof-sync"></span></div><section data-unit="u4"><div class="cof-unit">U4 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section><section data-unit="u1415"><div class="cof-unit">U14 / U15 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section></aside>
   <div id="toast" class="toast" role="status"></div>
   <script src="js/cof.js?v=6"></script>
+  <script src="js/cof-shoa.js?v=1"></script>
   <script>
   (() => {
-    const CLOCK_API = 'https://multivista-shoa-meteo.onrender.com/api/time';
     const timeNode = document.getElementById('shoaClockTime');
     const dateNode = document.getElementById('shoaClockDate');
     const statusNode = document.getElementById('shoaClockStatus');
-    let serverEpoch = null, syncedAt = 0, syncOk = false;
     const themeButton = document.getElementById('themeToggleBtn');
     const clockButton = document.getElementById('clockToggleBtn');
     let clockVisible = true;
@@ -250,36 +249,20 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
         themeButton.setAttribute('aria-pressed', String(lightMode));
       }
     }
-    function renderClock() {
-      const now = serverEpoch === null ? Date.now() : serverEpoch + (performance.now() - syncedAt);
-      const date = new Date(now);
-      timeNode.textContent = new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(date);
-      dateNode.textContent = new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(date).toLocaleUpperCase('es-CL');
-      statusNode.textContent = syncOk ? 'HORA OFICIAL · SHOA' : 'SIN SINCRONIZACIÓN SHOA';
-      statusNode.classList.toggle('is-synced',syncOk);
+    const timeFormat=new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+    const dateFormat=new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+    window.startMultivistaClock(({now,source,lastSync})=>{
+      const synced=!!source,last=lastSync===null?'':' · última '+timeFormat.format(lastSync);
+      timeNode.textContent=timeFormat.format(now);
+      dateNode.textContent=dateFormat.format(now).toLocaleUpperCase('es-CL');
+      const status=synced?'SHOA · SINCRONIZADO · '+source+last:'SIN SINCRONIZACIÓN SHOA · REFERENCIAL'+last;
+      statusNode.textContent=status;
+      statusNode.classList.toggle('is-synced',synced);
       document.getElementById('cofClockTime').textContent=timeNode.textContent;
       document.getElementById('cofClockDate').textContent=dateNode.textContent;
-      window.renderCOF?.(now,syncOk);
-    }
-    async function synchronizeClock() {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 5000);
-        let response;
-        try { response = await fetch(CLOCK_API,{cache:'no-store',signal:controller.signal}); if(!response.ok)throw Error('SHOA primary unavailable'); } catch { response=await fetch('https://multivista-ledrium-proxy.onrender.com/api/time',{cache:'no-store',signal:AbortSignal.timeout(5000)}); } finally { clearTimeout(timeout); }
-        if (!response.ok) throw new Error('HTTP '+response.status);
-        const data = await response.json();
-        if (!Number.isFinite(data.unixMs)) throw new Error('Respuesta horaria inválida');
-        serverEpoch=data.unixMs; syncedAt=performance.now(); syncOk=true;
-      } catch(error) {
-        syncOk=false; console.warn('[Multivista] Error de sincronización SHOA:',error);
-      }
-      renderClock();
-    }
-    renderClock();
-    setInterval(renderClock,250);
-    synchronizeClock();
-    setInterval(synchronizeClock,60000);
+      window.renderCOF?.(now,synced);
+      document.querySelector('#cofPanel .cof-sync').textContent=status;
+    });
     updateFullscreenVisibility();
     window.addEventListener('resize',updateFullscreenVisibility);
     window.addEventListener('keydown',event=>{if(event.key==='F11')setTimeout(updateFullscreenVisibility,100)});
