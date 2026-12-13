@@ -29,3 +29,8 @@ body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel {
 #cofGridCard section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first {
   animation:none!important; color:var(--cof-alert-phase,#fbbf24)!important;
 }
+/* Marca exclusiva de COF. No modifica el favicon ni el manifiesto de Multivista. */
+:is(#cofToggleBtn,#f11CofBtn)::before {
+  display:inline-block; width:1.4em; height:1.4em; vertical-align:middle; margin-right:.35em;
+  content:""; background:url("../assets/cof-mode-icon.svg?v=1") center/contain no-repeat;
+}

@@ -61,7 +61,7 @@
    const icon=el.querySelector('.cof-weather-icon');
    const label=skyText.textContent.replace(/^[^\p{L}]+/u,'');
    skyText.textContent=label;
-   const src='assets/weather/'+iconFor(label,valid?data.isDay:null)+'.svg';
+   const src='assets/weather/'+iconFor(label,valid?data.isDay:null)+'.svg?v=1';
    if(icon&&icon.getAttribute('src')!==src)icon.setAttribute('src',src);
    skyText.dataset.source=official?'SACLIM':valid?'Open-Meteo':'';
    el.querySelector('.cof-weather-min').textContent=fmt(valid?data.min:null);

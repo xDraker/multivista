@@ -9,7 +9,7 @@ async function run({active=true,skyAge=60,ema=true,backup=true}={}){
 }
 test('DMC SACLIM prevalece en el panel y tarjeta, con SVG local',async()=>{
  const {main,grid,calls}=await run();
- for(const el of [main,grid]){assert.equal(el.querySelector('.cof-weather-condition').textContent,'Cubierto');assert.equal(el.querySelector('.cof-weather-icon').getAttribute('src'),'assets/weather/overcast.svg');assert.match(el.querySelector('.cof-weather-status').textContent,/SACLIM.*06:00/);assert.equal(el.querySelector('.cof-weather-now').textContent,'13,4 °C');}
+ for(const el of [main,grid]){assert.equal(el.querySelector('.cof-weather-condition').textContent,'Cubierto');assert.equal(el.querySelector('.cof-weather-icon').getAttribute('src'),'assets/weather/overcast.svg?v=1');assert.match(el.querySelector('.cof-weather-status').textContent,/SACLIM.*06:00/);assert.equal(el.querySelector('.cof-weather-now').textContent,'13,4 °C');}
  assert.equal(calls.length,2);assert.ok(calls[0].startsWith('https://multivista-shoa-meteo.onrender.com'));
 });
 test('al vencer la observación se etiqueta Open-Meteo; sin fuentes no se inventa clima',async()=>{
