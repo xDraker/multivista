@@ -54,7 +54,7 @@ setInterval(()=>{for(const s of streams)syncMuteState(s)},500)
 
 let pipComposite=null;
 function stopCompositePip(){
- const p=pipComposite;if(!p)return;pipComposite=null;clearInterval(p.timer);p.stream.getTracks().forEach(t=>t.stop());p.video.remove();
+ const p=pipComposite;if(!p)return;pipComposite=null;if(p.cof){document.body.classList.remove('cof-pip-active');document.querySelectorAll('.cof-pip-option').forEach(b=>b.textContent='▣ PiP Modo COF');}clearInterval(p.timer);p.stream.getTracks().forEach(t=>t.stop());p.video.remove();
 }
 function pipSupported(video){return !!(video&&(video.requestPictureInPicture&&document.pictureInPictureEnabled||video.webkitSetPresentationMode&&video.webkitSupportsPresentationMode?.('picture-in-picture')))}
 async function openVideoPip(video){
@@ -95,10 +95,11 @@ function canCompose(v){
  if(!v||v.readyState<2||!v.videoWidth)return false;
  try{const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d');x.drawImage(v,0,0,2,2);x.getImageData(0,0,1,1);return true}catch{return false}
 }
-function cofPipAvailable(){const b=document.body.classList;return b.contains('cof-enabled')&&(b.contains('cof-integrated')||b.contains('cof-panel-ready'))}
+function cofPipAvailable(){const b=document.body.classList;return b.contains('cof-enabled')}
 async function openCofPip(){
  if(pipComposite){const same=pipComposite.cof;await combinedPip();if(same)return;}
- if(!cofPipAvailable()){toast('Activa COF integrado o panel adicional');return;}
+ if(!cofPipAvailable())document.getElementById('cofToggleBtn')?.click();
+ if(!cofPipAvailable()){toast('No se pudo activar Modo COF');return;}
  const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;
  if(!canvas.captureStream){toast('PiP COF no compatible con este navegador');return;}
  const ctx=canvas.getContext('2d');
@@ -126,12 +127,12 @@ async function openCofPip(){
  };
  let stream;try{draw();stream=canvas.captureStream(5)}catch(e){toast('PiP COF: '+e.message);return;}
  const video=document.createElement('video');video.muted=true;video.playsInline=true;video.autoplay=true;video.srcObject=stream;video.style.cssText='position:fixed;bottom:0;left:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.append(video);
- pipComposite={cof:true,video,stream,timer:setInterval(draw,200)};
+ pipComposite={cof:true,video,stream,timer:setInterval(draw,200)};document.body.classList.add('cof-pip-active');document.querySelectorAll('.cof-pip-option').forEach(b=>b.textContent='▣ Cerrar PiP COF');
  video.addEventListener('leavepictureinpicture',()=>{if(pipComposite?.video===video)stopCompositePip()});
  video.addEventListener('webkitpresentationmodechanged',()=>{if(video.webkitPresentationMode==='inline'&&pipComposite?.video===video)stopCompositePip()});
  try{await video.play();await openVideoPip(video)}catch(e){stopCompositePip();toast('PiP COF: '+e.message)}
 }
-document.addEventListener('click',e=>{if(e.target.closest('.cof-pip-btn'))openCofPip()});
+document.addEventListener('click',e=>{if(e.target.closest('.cof-pip-btn,.cof-pip-option'))openCofPip()});
 async function combinedPip(){
  if(pipComposite){const p=pipComposite;try{if(document.pictureInPictureElement===p.video)await document.exitPictureInPicture();else if(p.video.webkitPresentationMode==='picture-in-picture')p.video.webkitSetPresentationMode('inline')}catch{}stopCompositePip();return;}
  let d=document.querySelector('#pipPicker');if(d)d.remove();
