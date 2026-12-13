@@ -34,3 +34,15 @@ body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel {
   display:inline-block; width:1.4em; height:1.4em; vertical-align:middle; margin-right:.35em;
   content:""; background:url("../assets/cof-mode-icon.svg?v=1") center/contain no-repeat;
 }
+
+/* Compact only the interior of COF, never the dashboard tracks. */
+:is(#cofPanel,#cofGridCard).cof-priority .cof-grid-clock,
+:is(#cofPanel,#cofGridCard).cof-priority #cofIntegratedClock {gap:4px;margin-bottom:2px;padding-bottom:2px}
+:is(#cofPanel,#cofGridCard).cof-priority section {padding-block:2px;margin-block:2px;flex-shrink:0}
+:is(#cofPanel,#cofGridCard).cof-priority .cof-heading {margin-block:0;flex-shrink:0}
+:is(#cofPanel,#cofGridCard).cof-priority .cof-sync {margin:1px auto 2px}
+:is(#cofPanel,#cofGridCard).cof-priority .cof-weather-icon {width:20px;margin:0 auto}
+:is(#cofPanel,#cofGridCard).cof-priority :is(.cof-current,.cof-range,.cof-next,.cof-weather-status) {line-height:1.15;overflow-wrap:anywhere}
+:is(#cofPanel,#cofGridCard).cof-priority :is(.cof-count,.shoa-clock-time,.cof-current) {font-weight:800}
+#cofGridCard.cof-priority {justify-content:safe center}
+#cofGridCard.cof-priority > * {flex-shrink:0}
