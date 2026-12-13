@@ -1,10 +1,10 @@
 <a href="https://xdraker.github.io/multivista/"><img src="assets/multivista-logo.svg" alt="MULTIVISTA — Live Stream Monitor" width="330"></a>
 
-# Multivista 1.1.0
+# Multivista 1.2.0
 
 [![Licencia AGPL v3](https://img.shields.io/badge/Licencia-AGPL--3.0--only-blue?style=flat-square)](LICENSE)
 [![Desarrollo con asistencia de IA](https://img.shields.io/badge/Desarrollo-Asistido%20por%20IA-7952b3?style=flat-square)](https://ai-label.org/index_es.html)
-[![Versión](https://img.shields.io/badge/Versi%C3%B3n-1.1.0-blue?style=flat-square)](https://github.com/xDraker/multivista)
+[![Versión](https://img.shields.io/badge/Versi%C3%B3n-1.2.0-blue?style=flat-square)](https://github.com/xDraker/multivista)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Frontend-222222?style=flat-square&logo=github)](https://xdraker.github.io/multivista/)
 [![Render](https://img.shields.io/badge/Render-Proxy-46E3B7?style=flat-square&logo=render&logoColor=black)](https://render.com/)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
@@ -77,3 +77,6 @@ El [código fuente](https://github.com/xDraker/multivista) está disponible púb
 Multivista se desarrolla bajo dirección humana, con asistencia de herramientas de inteligencia artificial, incluyendo ChatGPT, en tareas de programación, diseño, documentación y resolución de problemas técnicos. Las decisiones y pruebas se realizan bajo supervisión humana. El código puede contener errores o vulnerabilidades y debe validarse antes de utilizarse en entornos críticos.
 
 El uso de IA no implica patrocinio, certificación ni respaldo de sus proveedores. La etiqueta original «Con asistencia de IA» procede de [AI Label](https://ai-label.org/index_es.html) y se distribuye bajo CC0. La licencia AGPL-3.0-only del código propio permanece sin cambios.
+
+### Modo COF integrado
+Reloj SHOA, franjas U4 y U14/U15, estado observado del cielo DMC SACLIM, temperatura/humedad DMC EMA y pronóstico Open-Meteo claramente identificado. Funciona con el backend de Multivista; no requiere PANEL MODO COF. [Cambios y aceptación](docs/cof-informe.md).
