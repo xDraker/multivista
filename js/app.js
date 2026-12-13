@@ -290,13 +290,24 @@ function rememberIptvMode(url,mode){const data=getIptvRouteMemory();data[url]=mo
 function getIptvProxyUrl(url){return IPTV_PROXY_BASE+'/iptv?url='+encodeURIComponent(url)}
 function applyCaptureCrop(s,video){
  const c=s.crop;
+ video.style.removeProperty('clip-path');
  if(!c){video.style.removeProperty('width');video.style.removeProperty('height');video.style.removeProperty('left');video.style.removeProperty('top');video.style.removeProperty('object-fit');video.style.removeProperty('right');video.style.removeProperty('bottom');return;}
- video.style.setProperty('width',(100/c.w)+'%','important');
- video.style.setProperty('height',(100/c.h)+'%','important');
- video.style.setProperty('left',(-100*c.x/c.w)+'%','important');
- video.style.setProperty('top',(-100*c.y/c.h)+'%','important');
- video.style.setProperty('object-fit','fill','important');
- video.style.right='auto';video.style.bottom='auto';
+ const fit=()=>{
+  if(!video.videoWidth||!video.parentElement)return;
+  const b=video.parentElement.getBoundingClientRect();
+  if(!b.width||!b.height)return;
+  const scale=Math.min(b.width/(video.videoWidth*c.w),b.height/(video.videoHeight*c.h));
+  const w=video.videoWidth*scale,h=video.videoHeight*scale;
+  const x=(b.width-w*c.w)/2,y=(b.height-h*c.h)/2;
+  video.style.setProperty('width',w+'px','important');
+  video.style.setProperty('height',h+'px','important');
+  video.style.setProperty('left',(x-w*c.x)+'px','important');
+  video.style.setProperty('top',(y-h*c.y)+'px','important');
+  video.style.setProperty('object-fit','fill','important');
+  video.style.right='auto';video.style.bottom='auto';
+  video.style.clipPath='inset('+(c.y*100)+'% '+((1-c.x-c.w)*100)+'% '+((1-c.y-c.h)*100)+'% '+(c.x*100)+'%)';
+ };
+ fit();
 }
 function openCaptureCrop(s){
  const video=players.get(s.id)?.video;
@@ -325,12 +336,13 @@ function openCaptureCrop(s){
 function attachCaptureStream(s,wrap,state,card,stream){
  const video=document.createElement('video');
  video.autoplay=true;video.playsInline=true;video.controls=true;video.muted=s.muted;
- video.srcObject=stream;wrap.replaceChildren(video);applyCaptureCrop(s,video);
+ video.srcObject=stream;wrap.replaceChildren(video);applyCaptureCrop(s,video);video.addEventListener('loadedmetadata',()=>applyCaptureCrop(s,video));video.addEventListener('resize',()=>applyCaptureCrop(s,video));
  const entry={video,captureStream:stream};players.set(s.id,entry);
  video.play().catch(()=>{});
  // Vigila el elemento de reproducción y lo reanuda si el navegador lo pausa,
  // sin reiniciar getDisplayMedia ni volver a solicitar permisos.
  entry.captureWatchTimer=setInterval(()=>{
+  if(s.crop)applyCaptureCrop(s,video);
   const active=stream.getVideoTracks().some(track=>track.readyState==='live');
   if(!active)return;
   if(video.paused){
@@ -351,7 +363,7 @@ async function addCapturePanel(mode='screen'){
  if(streams.length>=6){toast('Máximo de 6 paneles. Libera uno antes de capturar.');return;}
  if(!navigator.mediaDevices?.getDisplayMedia){toast('La captura requiere Chrome o Edge y una conexión HTTPS');return;}
  try{
-  const stream=await navigator.mediaDevices.getDisplayMedia(mode==='web'?{video:{displaySurface:'browser',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:true,preferCurrentTab:false,selfBrowserSurface:'exclude'}:{video:true,audio:true});
+  const stream=await navigator.mediaDevices.getDisplayMedia(mode==='web'?{video:{displaySurface:'browser',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:{suppressLocalAudioPlayback:true},preferCurrentTab:false,selfBrowserSurface:'exclude'}:{video:true,audio:true});
   const item={id:id(),name:mode==='web'?'Reproductor web':'Captura de pantalla',captureMode:mode,url:'https://multivista.local/capture',capture:true,size:'medium',tall:false,muted:false};
   streams.push(item);save();render();
   const card=dashboard.querySelector('[data-id="'+item.id+'"]'),wrap=card?.querySelector('.player-wrap');
@@ -367,7 +379,7 @@ function startPlayer(s,wrap,card,options={}){
   const captureStream=options.captureStream;
   if(captureStream){attachCaptureStream(s,wrap,state,card,captureStream);return;}
   if(!navigator.mediaDevices?.getDisplayMedia){setPanelStatus(state,'● CAPTURA NO DISPONIBLE','error');toast('Usa Chrome o Edge en una conexión HTTPS para capturar ventanas');return;}
-  navigator.mediaDevices.getDisplayMedia(s.captureMode==='web'?{video:{displaySurface:'browser',frameRate:{ideal:30}},audio:true,selfBrowserSurface:'exclude'}:{video:true,audio:true}).then(stream=>attachCaptureStream(s,wrap,state,card,stream)).catch(error=>{if(error.name!=='NotAllowedError')toast('No se pudo iniciar la captura: '+error.message);setPanelStatus(state,'● CAPTURA CANCELADA','disconnected')});
+  navigator.mediaDevices.getDisplayMedia(s.captureMode==='web'?{video:{displaySurface:'browser',frameRate:{ideal:30}},audio:{suppressLocalAudioPlayback:true},selfBrowserSurface:'exclude'}:{video:true,audio:true}).then(stream=>attachCaptureStream(s,wrap,state,card,stream)).catch(error=>{if(error.name!=='NotAllowedError')toast('No se pudo iniciar la captura: '+error.message);setPanelStatus(state,'● CAPTURA CANCELADA','disconnected')});
   return;
  }
  const kind=classify(s.url);
