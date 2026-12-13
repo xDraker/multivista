@@ -1,0 +1,25 @@
+/* Solo las vistas operacionales; el grid de vídeos no cambia. */
+body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 72px);
+  overflow: auto;
+}
+#cofPanel .cof-clock-block, #cofGridCard .cof-clock-block,
+#cofPanel .cof-weather, #cofGridCard .cof-weather {
+  align-self: stretch; display:flex; flex-direction:column; justify-content:center;
+  align-items:center; text-align:center; min-width:0;
+}
+#cofPanel .cof-weather-icon, #cofGridCard .cof-weather-icon {
+  display:block; width:clamp(20px, 3.2vh, 36px); height:auto; aspect-ratio:1; margin:2px auto;
+}
+#cofPanel .cof-heading .cof-sync, #cofGridCard .cof-heading .cof-sync {
+  display:block!important; text-align:center; margin:3px auto 5px;
+}
+#cofPanel .cof-clock-sync, #cofGridCard .cof-clock-sync { display:none }
+#cofPanel .cof-count, #cofGridCard .cof-count { font-variant-numeric:tabular-nums; }
+#cofPanel .cof-weather-status, #cofGridCard .cof-weather-status { max-width:100%; }
+@media (max-width:560px) {
+  #cofPanel { right:8px; }
+  body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel { width:calc(100vw - 16px); }
+  #cofIntegratedClock .shoa-clock-time, #cofGridCard .cof-grid-time { font-size:clamp(16px,5vw,24px); }
+}
