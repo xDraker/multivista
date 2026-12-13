@@ -14,6 +14,15 @@ const root=path.join(__dirname,'..');
  }
  assert.match(await p.locator('#cofPanel .cof-weather-condition').innerText(),/Cubierto/);
  assert.ok(await p.locator('#cofPanel .cof-sync').isVisible());assert.deepEqual(errors,[]);
+ const inspect=async stamp=>p.evaluate(value=>{
+  window.renderCOF(Date.parse(value),true);
+  return [...document.querySelectorAll('#cofPanel section')].map(s=>({count:s.querySelector('.cof-count').className,color:getComputedStyle(s.querySelector('.cof-count')).color,next:getComputedStyle(s.querySelector('.cof-next-first')).color,id:s.querySelector('.cof-current').textContent}));
+ },'2026-12-14T'+stamp+'Z');
+ for(const [stamp,soon,urgent] of [['09:19:59',false,false],['09:20:00',true,false],['09:28:00',true,false],['09:28:01',true,true],['09:28:02',true,true],['09:30:00',false,false]]){
+  const [a,b]=await inspect(stamp);assert.equal(a.count.includes('cof-soon'),soon);assert.equal(a.count.includes('cof-imminent'),urgent);assert.ok(!b.count.includes('cof-imminent'));
+  if(urgent){assert.equal(a.color,a.next);assert.equal(a.color,stamp.endsWith('01')?'rgb(248, 113, 113)':'rgb(251, 191, 36)');}
+ }
+ const [u4,u1415]=await inspect('08:59:00');assert.ok(!u4.count.includes('cof-imminent'));assert.ok(u1415.count.includes('cof-imminent'));
  console.log('Chromium: ventana normal, evento F11 y 7 resoluciones; clima y controles preservados');
  }finally{await b?.close();s.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
