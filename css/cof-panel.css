@@ -23,3 +23,9 @@ body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel {
   body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel { width:calc(100vw - 16px); }
   #cofIntegratedClock .shoa-clock-time, #cofGridCard .cof-grid-time { font-size:clamp(16px,5vw,24px); }
 }
+/* Ambos elementos leen la misma fase del reloj operacional, sin reiniciar animaciones con el DOM. */
+#cofPanel .cof-count.cof-imminent, #cofGridCard .cof-count.cof-imminent,
+#cofPanel section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first,
+#cofGridCard section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first {
+  animation:none!important; color:var(--cof-alert-phase,#fbbf24)!important;
+}
