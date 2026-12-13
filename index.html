@@ -124,7 +124,7 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
 </style>
 <style>
 #cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent,#cofPanel section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first,#cofGridCard section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite!important}
-</style><link rel="stylesheet" href="css/cof-panel.css?v=3"></head>
+</style><link rel="stylesheet" href="css/cof-panel.css?v=4"></head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-mark"><img src="assets/multivista-icon.svg" alt="" width="34" height="34" style="width:100%;height:100%;display:block"></span><span>MULTIVISTA <span class="brand-by">by xDraker</span> | Osvaldo C.<small>LIVE STREAM MONITOR</small></span></div>
@@ -311,7 +311,7 @@ async function forceMultivistaReload(){
 }
 for(const id of ['f11ForceReloadBtn','normalForceReloadBtn'])document.getElementById(id).addEventListener('click',forceMultivistaReload);</script>
 <script src="js/cof-weather.js?v=2"></script>
-<script src="js/cof-scale.js?v=1"></script>
+<script src="js/cof-scale.js?v=2"></script>
 <script>
 (()=>{const key='multivista-shoa-background',modes=['transparent','solid','half'],labels=['Transparente','Sólido','50 % transparente'],button=document.getElementById('f11ClockBackground');let mode='transparent';try{const v=localStorage.getItem(key);if(modes.includes(v))mode=v}catch{}function apply(){document.body.classList.toggle('shoa-bg-solid',mode==='solid');document.body.classList.toggle('shoa-bg-half',mode==='half');button.textContent='Fondo SHOA: '+labels[modes.indexOf(mode)]}button.addEventListener('click',()=>{mode=modes[(modes.indexOf(mode)+1)%3];try{localStorage.setItem(key,mode)}catch{}apply()});apply()})();
 </script></body>
