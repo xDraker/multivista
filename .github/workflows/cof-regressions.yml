@@ -1,0 +1,23 @@
+name: COF regressions
+on:
+  pull_request:
+    paths: ['index.html', 'js/**', 'css/**', 'assets/**', 'shoa-meteo/**', 'tests/**', '.github/workflows/cof-regressions.yml']
+  push:
+    branches: [main]
+    paths: ['index.html', 'js/**', 'css/**', 'assets/**', 'shoa-meteo/**', 'tests/**', '.github/workflows/cof-regressions.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: for f in js/*.js shoa-meteo/server.js; do node --check "$f" || exit 1; done
+      - run: node --test tests/cof-{saclim,weather,shoa,independencia}.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/cof-layout.cjs && node tests/cof-pip-browser.cjs
