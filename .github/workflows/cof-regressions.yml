@@ -1,10 +1,10 @@
 name: COF regressions
 on:
   pull_request:
-    paths: ['index.html', 'js/**', 'css/**', 'assets/**', 'shoa-meteo/**', 'tests/**', '.github/workflows/cof-regressions.yml']
+    paths: ['index.html', 'js/**', 'css/**', 'assets/**', 'shoa-meteo/**', 'whep-proxy/**', 'youtube-live-test/**', 'tests/**', '.github/workflows/cof-regressions.yml']
   push:
     branches: [main]
-    paths: ['index.html', 'js/**', 'css/**', 'assets/**', 'shoa-meteo/**', 'tests/**', '.github/workflows/cof-regressions.yml']
+    paths: ['index.html', 'js/**', 'css/**', 'assets/**', 'shoa-meteo/**', 'whep-proxy/**', 'youtube-live-test/**', 'tests/**', '.github/workflows/cof-regressions.yml']
 permissions:
   contents: read
 jobs:
@@ -16,8 +16,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - run: for f in js/*.js shoa-meteo/server.js; do node --check "$f" || exit 1; done
+      - run: for f in js/*.js shoa-meteo/server.js whep-proxy/server.js youtube-live-test/server.js; do node --check "$f" || exit 1; done
       - run: node --test tests/cof-{saclim,weather,shoa,independencia}.cjs
+      - run: node --test tests/service-contracts.cjs
       - run: npm install --no-save --no-package-lock playwright@1.62.1 axe-core@4.11.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/cof-layout.cjs && node tests/cof-pip-browser.cjs && node tests/ui-legibility.cjs && node tests/ui-icons.cjs && node tests/ui-header.cjs && node tests/ui-menu-priority.cjs && node tests/ui-accessibility.cjs
