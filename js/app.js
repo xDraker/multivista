@@ -935,6 +935,22 @@ setupToolbarMenu('panelsMenuBtn','panelsMenu');
 setupToolbarMenu('playbackMenuBtn','playbackMenu');
 setupToolbarMenu('optionsMenuBtn','optionsMenu');
 
+// Preserve the sole options menu and its listeners across the responsive layout.
+const compactMedia=matchMedia('(max-width:850px)');
+const normalOptionsWrap=document.getElementById('normalOptionsWrap');
+const toolbarActions=document.querySelector('.toolbar-actions');
+const topActions=document.querySelector('.top-actions');
+function placeNormalOptions(){
+ const mobile=compactMedia.matches, parent=mobile?topActions.parentElement:toolbarActions;
+ if(normalOptionsWrap.parentElement===parent)return;
+ const active=document.activeElement,hadFocus=normalOptionsWrap.contains(active);
+ if(mobile)parent.insertBefore(normalOptionsWrap,topActions);else parent.append(normalOptionsWrap);
+ if(hadFocus)active.focus({preventScroll:true});
+}
+compactMedia.addEventListener('change',placeNormalOptions);
+placeNormalOptions();
+
+
 
 // Alternar tema claro/oscuro y conservar la preferencia en este dispositivo.
 const themeToggleBtn=document.querySelector('#themeToggleBtn');
