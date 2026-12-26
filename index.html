@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/multivista-favicon.svg">
   <link rel="shortcut icon" href="assets/multivista-favicon.svg">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/styles.css?v=20261226-menus">
+  <link rel="stylesheet" href="css/styles.css?v=20261226-accessibility">
   <link rel="stylesheet" href="css/icons.css?v=1">
   <style>
   body.clock-hidden .shoa-clock{display:none!important}
@@ -153,7 +153,7 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
             <div class="menu-section-title">IMPORTAR FUENTES</div>
             <button id="captureScreenBtn" class="button secondary" data-icon="screen">Capturar ventana / pantalla</button>
             <button id="remoteM3uBtn" class="button secondary" data-icon="link">Importar URL</button>
-            <label class="button secondary file-button" data-icon="file">Importar archivo M3U<input id="m3uFile" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl"></label>
+            <label class="button secondary file-button" data-icon="file">Importar archivo M3U<input id="m3uFile" type="file" aria-label="Importar archivo M3U" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl"></label>
           </div>
         </div>
         <div class="toolbar-dropdown">
@@ -163,8 +163,8 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
             <button id="stopAllBtn" class="button secondary" data-icon="stop">Detener todo</button>
           </div>
         </div>
-        <button id="channelDropdownBtn" class="button secondary" aria-expanded="false" data-icon="list">Lista de canales</button>
-        <button id="ledriumBtn" class="button secondary" aria-expanded="false" data-icon="camera">Cámaras YouTube/Ledrium</button>
+        <button id="channelDropdownBtn" class="button secondary" aria-expanded="false" aria-controls="channelBrowser" data-icon="list">Lista de canales</button>
+        <button id="ledriumBtn" class="button secondary" aria-expanded="false" aria-controls="channelBrowser" data-icon="camera">Cámaras YouTube/Ledrium</button>
 
         <div class="toolbar-dropdown">
           <button id="optionsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="optionsMenu" data-icon="settings">Opciones</button>
@@ -183,7 +183,7 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
       </div>
     </section>
     <section id="playlistInfo" class="playlist-info" hidden></section>
-    <section id="channelBrowser" class="channel-browser" hidden><div class="channel-browser-head"><div><strong>Canales disponibles</strong><small id="channelListCount">Selecciona un canal para abrirlo en un panel</small></div><div class="channel-browser-actions"><button id="refreshChannelsBtn" class="button secondary" data-icon="reload">Actualizar listado</button><button id="hideChannelsBtn" class="button secondary">Ocultar canales</button></div></div><div id="channelList" class="channel-list"></div></section>
+    <section id="channelBrowser" class="channel-browser" aria-labelledby="channelBrowserTitle" hidden><div class="channel-browser-head"><div><strong id="channelBrowserTitle">Canales disponibles</strong><small id="channelListCount" role="status">Selecciona un canal para abrirlo en un panel</small></div><div class="channel-browser-actions"><button id="refreshChannelsBtn" class="button secondary" data-icon="reload">Actualizar listado</button><button id="hideChannelsBtn" class="button secondary">Ocultar canales</button></div></div><div id="channelList" class="channel-list"></div></section>
     <section id="dashboard" class="dashboard" aria-live="polite"></section>
     <section id="emptyState" class="empty-state">
       <div class="empty-icon" data-icon="grid" data-icon-only aria-hidden="true"></div><h2>Agrega tu primera transmisión</h2>
@@ -192,12 +192,12 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
     </section>
     <footer><span>Multivista 1.1.0</span><span>La configuración se guarda en este dispositivo</span></footer>
   </main>
-  <dialog id="addDialog" class="dialog">
+  <dialog id="addDialog" class="dialog" aria-labelledby="addDialogTitle" aria-describedby="addDialogHint">
     <form id="addForm" method="dialog">
-      <div class="dialog-head"><div><h2>Agregar transmisión</h2><p>Usa un enlace de YouTube, Twitch, Kick o una URL de vídeo/HLS.</p></div><button type="button" class="icon-button" id="closeDialog" data-icon-only aria-label="Cerrar diálogo" data-icon="close"></button></div>
-      <label for="streamName">Nombre del panel</label><input id="streamName" placeholder="Ej. Cámara acceso norte">
+      <div class="dialog-head"><div><h2 id="addDialogTitle">Agregar transmisión</h2><p>Usa un enlace de YouTube, Twitch, Kick o una URL de vídeo/HLS.</p></div><button type="button" class="icon-button" id="closeDialog" data-icon-only aria-label="Cerrar diálogo" data-icon="close"></button></div>
+      <label for="streamName">Nombre del panel</label><input id="streamName" autofocus placeholder="Ej. Cámara acceso norte">
       <label for="streamUrl">URL de transmisión</label><input id="streamUrl" required placeholder="https://youtube.com/watch?v=...">
-      <div class="dialog-hint">Admite YouTube, Twitch, Kick, enlaces .m3u8 y vídeo directo compatible con el navegador.</div>
+      <div id="addDialogHint" class="dialog-hint">Admite YouTube, Twitch, Kick, enlaces .m3u8 y vídeo directo compatible con el navegador.</div>
       <div class="dialog-actions"><button type="button" class="button secondary" id="cancelDialog">Cancelar</button><button class="button primary" type="submit">Agregar panel</button></div>
     </form>
   </dialog>
@@ -280,8 +280,8 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script src="js/app.js?v=20261226-menus"></script>
-  <script src="js/f11-layout.js?v=2"></script>
+  <script src="js/app.js?v=20261226-accessibility"></script>
+  <script src="js/f11-layout.js?v=3"></script>
 <script>
 (() => {
  const key='multivista-cof-presentation', buttons=['cofPresentation','f11CofPresentation'].map(id=>document.getElementById(id));
