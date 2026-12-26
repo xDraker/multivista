@@ -527,3 +527,7 @@ body.light-mode .replace-panel-option:hover { background:#eaf8f1; }
   body:not(.clean-view):not(.browser-fullscreen) .empty-state p{margin:0 0 14px}
   body:is(.clean-view,.browser-fullscreen) #normalOptionsWrap{display:none!important}
 }
+
+/* The capture region is centered and sized independently of the grid cell. */
+.capture-surface{position:absolute;inset:0;container-type:size;display:grid;place-items:center;overflow:hidden;background:#05080e}
+.capture-frame{position:relative;overflow:hidden;width:100%;height:100%}

@@ -21,6 +21,7 @@ jobs:
       - run: node --test tests/service-contracts.cjs
       - run: npm install --no-save --no-package-lock playwright@1.62.1 axe-core@4.11.1
       - run: npx playwright install --with-deps chromium
+      - run: node tests/capture-crop.cjs
       - run: node tests/cof-layout.cjs && node tests/cof-pip-browser.cjs && node tests/ui-legibility.cjs && node tests/ui-icons.cjs && node tests/ui-header.cjs && node tests/ui-menu-priority.cjs && node tests/ui-accessibility.cjs
   browser-matrix:
     name: UI regression (${{ matrix.browser }})
