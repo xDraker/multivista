@@ -7,11 +7,19 @@ const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req
  await page.route(/https:\/\//,r=>r.abort());const url='http://127.0.0.1:'+server.address().port+'/';await page.goto(url);
  const ids=['panelsMenuBtn','playbackMenuBtn','channelDropdownBtn','ledriumBtn','optionsMenuBtn'];
  async function verify(priority){
+  await page.waitForFunction(()=>document.getElementById('normalOptionsWrap').parentElement===(innerWidth<=850?document.querySelector('.topbar'):document.querySelector('.toolbar-actions')));
   assert.equal(await page.locator('.toolbar').getAttribute('data-priority'),priority);
   const v=await page.evaluate(ids=>ids.map(id=>{const e=document.getElementById(id),s=getComputedStyle(e),r=e.getBoundingClientRect();return {id,bg:s.backgroundColor,border:s.borderColor,x:r.x,y:r.y,w:r.width,h:r.height,disabled:e.disabled}}),ids);
   assert.ok(v.every(x=>!x.disabled&&x.w>0&&x.h>0));
   const order=await page.locator('.toolbar-actions').evaluate(e=>[...e.children].map(x=>x.matches('button')?x.id:x.querySelector('button')?.id));
-  assert.deepEqual(order,ids,'layout order remains stable');
+  const mobile=await page.evaluate(()=>innerWidth<=850);
+  assert.deepEqual(order,mobile?ids.slice(0,4):ids,'four mobile actions, all five on desktop');
+  if(mobile){
+    assert.ok(v.every(x=>x.h>=44&&x.w>=44));
+    assert.ok(v.slice(0,4).every(x=>Math.abs(x.h-v[0].h)<1),'equal-height mobile controls');
+    assert.equal(await page.locator('.topbar #optionsMenuBtn').count(),1);
+  }
+
   const base=v.find(x=>x.id==='channelDropdownBtn');
   const chosen=priority==='sources'?'panelsMenuBtn':'playbackMenuBtn';
   assert.notEqual(v.find(x=>x.id===chosen).border,base.border,'one contextual accent');
@@ -28,8 +36,16 @@ const server=http.createServer((req,res)=>{const f=path.resolve(root,new URL(req
  await page.reload();await verify('playback');assert.equal(await page.locator('#dashboard>.panel').count(),1);
  await page.locator('#panelsMenuBtn').click();assert.ok(await page.locator('#panelsMenu').isVisible());await page.locator('#closeAllBtn').click();await verify('sources');assert.ok(await page.locator('#emptyAddBtn').isVisible());
  // Open/close other menus to confirm no action was disconnected.
- await page.locator('#optionsMenuBtn').click();assert.ok(await page.locator('#optionsMenu').isVisible());await page.locator('#optionsMenuBtn').click();
+ for(const [w,h] of [[320,568],[390,844],[1280,800],[390,844]]){
+   await page.setViewportSize({width:w,height:h});await verify('sources');
+   await page.locator('#optionsMenuBtn').focus();await page.keyboard.press('Enter');assert.ok(await page.locator('#optionsMenu').isVisible());
+   const b=await page.locator('#optionsMenu').boundingBox();
+   assert.ok(b.x>=-1&&b.x+b.width<=w+1&&b.y+b.height<=h+1,JSON.stringify({w,h,b}));
+   await page.keyboard.press('Tab');await page.keyboard.press('Escape');
+   assert.ok(await page.locator('#optionsMenu').isHidden());assert.equal(await page.evaluate(()=>document.activeElement.id),'optionsMenuBtn');
+ }
+
  await page.locator('#ledriumBtn').click();assert.ok(await page.locator('#channelBrowser').isVisible());await page.locator('#hideChannelsBtn').click();assert.ok(!await page.locator('#channelBrowser').isVisible());
  await page.locator('#channelDropdownBtn').click();assert.ok(await page.locator('#channelBrowser').isVisible());await page.locator('#hideChannelsBtn').click();
- assert.deepEqual(errors,[]);console.log('Menus: sources/playback accents, fixed 5 actions, 4 widths, light/dark, add-stop-reload-remove and channel/option menus verified.');
+ assert.deepEqual(errors,[]);console.log('Menus: sources/playback accents, four mobile actions and settings in header, five desktop, 4 widths, light/dark, add-stop-reload-remove and channel/option menus verified.');
  }finally{await browser?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/multivista-favicon.svg">
   <link rel="shortcut icon" href="assets/multivista-favicon.svg">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/styles.css?v=20261226-accessibility">
+  <link rel="stylesheet" href="css/styles.css?v=20261226-mobile-compact">
   <link rel="stylesheet" href="css/icons.css?v=1">
   <style>
   body.clock-hidden .shoa-clock{display:none!important}
@@ -145,7 +145,7 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
       <div class="toolbar-title"><div><small>YouTube · Twitch · Kick · M3U · HLS · Captura de pantalla</small></div></div>
       <div class="toolbar-actions">
         <div class="toolbar-dropdown">
-          <button id="panelsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="panelsMenu" data-icon="grid">Fuentes y paneles</button>
+          <button id="panelsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="panelsMenu" data-icon="grid" aria-label="Fuentes y paneles"><span class="desktop-menu-label">Fuentes y paneles</span><span class="mobile-menu-label">Fuentes</span></button>
           <div class="toolbar-menu sources-menu" id="panelsMenu" hidden>
             <div class="menu-section-title">PANELES</div>
             <button id="addBtn" class="button secondary" data-icon="add">Agregar panel</button>
@@ -163,11 +163,11 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
             <button id="stopAllBtn" class="button secondary" data-icon="stop">Detener todo</button>
           </div>
         </div>
-        <button id="channelDropdownBtn" class="button secondary" aria-expanded="false" aria-controls="channelBrowser" data-icon="list">Lista de canales</button>
-        <button id="ledriumBtn" class="button secondary" aria-expanded="false" aria-controls="channelBrowser" data-icon="camera">Cámaras YouTube/Ledrium</button>
+        <button id="channelDropdownBtn" class="button secondary" aria-expanded="false" aria-controls="channelBrowser" data-icon="list" aria-label="Lista de canales"><span class="desktop-menu-label">Lista de canales</span><span class="mobile-menu-label">Canales</span></button>
+        <button id="ledriumBtn" class="button secondary" aria-expanded="false" aria-controls="channelBrowser" data-icon="camera" aria-label="Cámaras YouTube/Ledrium"><span class="desktop-menu-label">Cámaras YouTube/Ledrium</span><span class="mobile-menu-label">Cámaras</span></button>
 
-        <div class="toolbar-dropdown">
-          <button id="optionsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="optionsMenu" data-icon="settings">Opciones</button>
+        <div class="toolbar-dropdown" id="normalOptionsWrap">
+          <button id="optionsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="optionsMenu" data-icon="settings" aria-label="Opciones"><span class="desktop-menu-label">Opciones</span></button>
           <div class="toolbar-menu" id="optionsMenu" hidden>
             <button type="button" class="button secondary cof-scale-option">Escala COF: 200 %</button><button type="button" class="button secondary cof-pip-option" data-icon="pip">PiP Modo COF</button>
             <button id="normalReloadBtn" class="button secondary" type="button" data-icon="reload">Recargar Multivista</button>
@@ -280,7 +280,7 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script src="js/app.js?v=20261226-accessibility"></script>
+  <script src="js/app.js?v=20261226-mobile-compact"></script>
   <script src="js/f11-layout.js?v=4"></script>
 <script>
 (() => {
