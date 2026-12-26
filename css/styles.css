@@ -458,3 +458,18 @@ body:not(.clean-view):not(.browser-fullscreen) .top-actions>.count{display:inlin
   body:not(.clean-view):not(.browser-fullscreen) .toolbar{gap:8px}
   body:not(.clean-view):not(.browser-fullscreen) .brand-name{font-size:18px}
 }
+
+/* Keep the five actions in their established positions. Emphasize the next
+   likely action without hiding, moving or disabling any control. */
+body:not(.clean-view):not(.browser-fullscreen) .toolbar[data-priority="sources"] #panelsMenuBtn,
+body:not(.clean-view):not(.browser-fullscreen) .toolbar[data-priority="playback"] #playbackMenuBtn{
+  background:#17342b;
+  border-color:#39c889;
+  color:#edf3fb;
+}
+body.light-mode:not(.clean-view):not(.browser-fullscreen) .toolbar[data-priority="sources"] #panelsMenuBtn,
+body.light-mode:not(.clean-view):not(.browser-fullscreen) .toolbar[data-priority="playback"] #playbackMenuBtn{
+  background:#e7f6ee;
+  border-color:#16754e;
+  color:#17212f;
+}
