@@ -24,5 +24,5 @@
  const move=ev=>{const dx=ev.clientX-startX,dy=ev.clientY-startY;layout[el.id]={x:(rect.left+(resize?0:dx))/innerWidth,y:(rect.top+(resize?0:dy))/innerHeight,s:resize?clamp(s+(dx+dy)/(el.offsetWidth+el.offsetHeight),.5,2):s};apply(el);const b=el.getBoundingClientRect();layout[el.id].x=b.left/innerWidth;layout[el.id].y=b.top/innerHeight;layout[el.id].s=b.width/el.offsetWidth;};
  const end=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);save()};el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);});
  }
- window.addEventListener('resize',refresh);new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['class']});refresh();
+ window.addEventListener('resize',refresh);window.addEventListener('cof-scale-layout',()=>apply($('cofPanel')));new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['class']});refresh();
 })();
