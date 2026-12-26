@@ -1,5 +1,7 @@
 # Auditoría de Multivista — 2026-12-12
 
+> **Referencia histórica del 12/12/2026.** No representa el estado actual. Para el seguimiento consolidado al 26/12/2026, consultar [AUDIT_STATUS.md](AUDIT_STATUS.md). Los números del plan son identificadores de intervención, no números de pull requests de GitHub.
+
 Referencia documental: 2904883d486382e775a5f37473609f039142ef50. Auditoría previa principalmente estática de main, ramas experimentales y configuración Render; no implica que el commit desplegado sea idéntico. P0 crítico, P1 alto, P2 medio, P3 bajo, P4 mejora. No se confirmó P0. Las prioridades son preliminares. Estado de todos los hallazgos: pendiente de validación/corrección. No publicar secretos, URLs privadas ni instrucciones de explotación; detalles sensibles se gestionarán de forma privada.
 
 ## Backend e infraestructura
@@ -43,3 +45,4 @@ SHOA-001–004: duplicación, validación, concurrencia y reloj de caché (P2/P3
 ## Limitaciones
 
 Sin pentest, carga, análisis CVE exhaustivo, revisión completa de historial o secretos, comprobación de variables de entorno, ni validación de todos los despliegues. Revisión frontend parcial. No declarar corregido ningún hallazgo hasta verificarlo. Los errores históricos pueden haber sido corregidos posteriormente. Ver [plan](REMEDIATION_PLAN.md), [inventario](SERVICE_INVENTORY.md) y [pruebas](TEST_MATRIX.md).
+

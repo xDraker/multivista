@@ -1,0 +1,48 @@
+/* Solo las vistas operacionales; el grid de vídeos no cambia. */
+body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 72px);
+  overflow: auto;
+}
+#cofPanel .cof-clock-block, #cofGridCard .cof-clock-block,
+#cofPanel .cof-weather, #cofGridCard .cof-weather {
+  align-self: stretch; display:flex; flex-direction:column; justify-content:center;
+  align-items:center; text-align:center; min-width:0;
+}
+#cofPanel .cof-weather-icon, #cofGridCard .cof-weather-icon {
+  display:block; width:clamp(20px, 3.2vh, 36px); height:auto; aspect-ratio:1; margin:2px auto;
+}
+#cofPanel .cof-heading .cof-sync, #cofGridCard .cof-heading .cof-sync {
+  display:block!important; text-align:center; margin:3px auto 5px;
+}
+#cofPanel .cof-clock-sync, #cofGridCard .cof-clock-sync { display:none }
+#cofPanel .cof-count, #cofGridCard .cof-count { font-variant-numeric:tabular-nums; }
+#cofPanel .cof-weather-status, #cofGridCard .cof-weather-status { max-width:100%; }
+@media (max-width:560px) {
+  #cofPanel { right:8px; }
+  body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel { width:calc(100vw - 16px); }
+  #cofIntegratedClock .shoa-clock-time, #cofGridCard .cof-grid-time { font-size:clamp(16px,5vw,24px); }
+}
+/* Ambos elementos leen la misma fase del reloj operacional, sin reiniciar animaciones con el DOM. */
+#cofPanel .cof-count.cof-imminent, #cofGridCard .cof-count.cof-imminent,
+#cofPanel section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first,
+#cofGridCard section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first {
+  animation:none!important; color:var(--cof-alert-phase,#fbbf24)!important;
+}
+/* Marca exclusiva de COF. No modifica el favicon ni el manifiesto de Multivista. */
+:is(#cofToggleBtn,#f11CofBtn)::before {
+  display:inline-block; width:1.4em; height:1.4em; vertical-align:middle; margin-right:.35em;
+  content:""; background:url("../assets/cof-mode-icon.svg?v=1") center/contain no-repeat;
+}
+
+/* Compact only the interior of COF, never the dashboard tracks. */
+:is(#cofPanel,#cofGridCard).cof-priority .cof-grid-clock,
+:is(#cofPanel,#cofGridCard).cof-priority #cofIntegratedClock {gap:4px;margin-bottom:2px;padding-bottom:2px}
+:is(#cofPanel,#cofGridCard).cof-priority section {padding-block:2px;margin-block:2px;flex-shrink:0}
+:is(#cofPanel,#cofGridCard).cof-priority .cof-heading {margin-block:0;flex-shrink:0}
+:is(#cofPanel,#cofGridCard).cof-priority .cof-sync {margin:1px auto 2px}
+:is(#cofPanel,#cofGridCard).cof-priority .cof-weather-icon {width:20px;margin:0 auto}
+:is(#cofPanel,#cofGridCard).cof-priority :is(.cof-current,.cof-range,.cof-next,.cof-weather-status) {line-height:1.15;overflow-wrap:anywhere}
+:is(#cofPanel,#cofGridCard).cof-priority :is(.cof-count,.shoa-clock-time,.cof-current) {font-weight:800}
+#cofGridCard.cof-priority {justify-content:safe center}
+#cofGridCard.cof-priority > * {flex-shrink:0}

@@ -8,7 +8,8 @@
   <link rel="icon" type="image/svg+xml" href="assets/multivista-favicon.svg">
   <link rel="shortcut icon" href="assets/multivista-favicon.svg">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/styles.css?v=20261209-crop01">
+  <link rel="stylesheet" href="css/styles.css?v=20261226-accessibility">
+  <link rel="stylesheet" href="css/icons.css?v=1">
   <style>
   body.clock-hidden .shoa-clock{display:none!important}
   .shoa-clock{display:none;position:fixed;top:14px;left:16px;z-index:10000;padding:12px 16px;border:1px solid transparent;border-radius:11px;background:transparent;color:#f4f8ff;box-shadow:none;pointer-events:none;font-family:Inter,system-ui,sans-serif;line-height:1.2;backdrop-filter:none;text-shadow:0 2px 5px #000e}
@@ -106,7 +107,7 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
 #cofPanel section[data-day-kind="1"] .cof-current,#cofGridCard section[data-day-kind="1"] .cof-current{color:#ffff99}
 #cofPanel section[data-day-kind="2"] .cof-current,#cofGridCard section[data-day-kind="2"] .cof-current{color:#ffcc99}
 </style><style>.cof-weather-title{line-height:1.35;text-transform:none}</style><style>
-#cofPanel .cof-weather-status,#cofGridCard .cof-weather-status{display:none!important}
+#cofPanel .cof-weather-status,#cofGridCard .cof-weather-status{display:block;overflow-wrap:anywhere;font-size:9px}
 #cofGridCard{overflow:hidden!important;container-type:size;justify-content:center;box-sizing:border-box}
 #cofGridCard .cof-grid-clock{margin-bottom:4px}
 #cofGridCard .cof-heading{margin-bottom:3px}
@@ -124,97 +125,97 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
 </style>
 <style>
 #cofPanel .cof-count.cof-imminent,#cofGridCard .cof-count.cof-imminent,#cofPanel section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first,#cofGridCard section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{animation:cofImminent 2s steps(1,end) infinite!important}
-</style></head>
+</style><link rel="stylesheet" href="css/cof-panel.css?v=4"></head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark"><img src="assets/multivista-icon.svg" alt="" width="34" height="34" style="width:100%;height:100%;display:block"></span><span>MULTIVISTA <span class="brand-by">by xDraker</span> | Osvaldo C.<small>LIVE STREAM MONITOR</small></span></div>
+    <div class="brand"><span class="brand-mark"><img src="assets/multivista-icon.svg" alt="" width="34" height="34" style="width:100%;height:100%;display:block"></span><div class="brand-copy"><h1 class="brand-name">Multivista</h1><small>by xDraker | Osvaldo C.</small></div></div>
     <div class="top-actions">
-      <div id="f11OptionsWrap"><button id="f11OptionsBtn" class="button secondary" type="button" aria-expanded="false" aria-controls="f11Options">⚙ Opciones</button><div id="f11Options" class="toolbar-menu" hidden><button id="f11ReloadBtn" class="button secondary" type="button">↻ Recargar Multivista</button><button id="f11ForceReloadBtn" class="button secondary" type="button">⟳ Recarga forzada</button><button id="f11ClockBtn" class="button secondary" type="button">🕒 Reloj SHOA</button><button id="f11ClockBackground" class="button secondary" type="button">Fondo SHOA: Transparente</button><button id="f11CofBtn" class="button secondary" type="button">Modo COF</button><button id="f11CofPresentation" class="button secondary" type="button">COF: Separado</button><button id="f11CofSlot" class="button secondary" type="button">Posición COF: 6</button><button id="f11CofOpacity" class="button secondary" type="button">Fondo COF: Sólido</button><button id="f11EditBtn" class="button secondary" type="button" aria-pressed="false">✥ Editar posición y tamaño</button><button id="f11ResetBtn" class="button secondary" type="button">Restablecer posiciones y tamaños</button></div></div><button id="f11DoneBtn" class="button secondary" type="button">✓ Terminar edición</button>
-      <span id="streamCount" class="count">0 / 6 PANELES</span>
-      <button id="fullscreenBtn" class="button secondary" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
-      <button id="pipBtn" class="button secondary" type="button" title="Picture-in-Picture Multivista" aria-label="Picture-in-Picture Multivista">▣</button>
-      <button id="reloadPageBtn" class="button secondary" type="button" title="Recargar Multivista" aria-label="Recargar Multivista">↻</button>
-      <button id="clockToggleBtn" class="button secondary" type="button" title="Ocultar reloj SHOA" aria-label="Ocultar reloj SHOA" aria-pressed="true" style="display:none">🕒</button>
-      <button id="themeToggleBtn" class="button secondary theme-toggle" type="button" title="Cambiar a modo claro" aria-label="Cambiar a modo claro">💡</button>
+      <div id="f11OptionsWrap"><button id="f11OptionsBtn" class="button secondary" type="button" aria-expanded="false" aria-controls="f11Options" data-icon="settings">Opciones</button><div id="f11Options" class="toolbar-menu" hidden><button type="button" class="button secondary cof-scale-option">Escala COF: 200 %</button><button type="button" class="button secondary cof-pip-option" data-icon="pip">PiP Modo COF</button><button id="f11ReloadBtn" class="button secondary" type="button" data-icon="reload">Recargar Multivista</button><button id="f11ForceReloadBtn" class="button secondary" type="button" data-icon="force-reload">Recarga forzada</button><button id="f11ClockBtn" class="button secondary" type="button" data-icon="clock">Reloj SHOA</button><button id="f11ClockBackground" class="button secondary" type="button">Fondo SHOA: Transparente</button><button id="f11CofBtn" class="button secondary" type="button" data-icon="grid">Modo COF</button><button id="f11CofPresentation" class="button secondary" type="button">COF: Separado</button><button id="f11CofSlot" class="button secondary" type="button">Posición COF: 6</button><button id="f11CofOpacity" class="button secondary" type="button">Fondo COF: Sólido</button><button id="f11EditBtn" class="button secondary" type="button" aria-pressed="false" data-icon="move">Editar posición y tamaño</button><button id="f11ResetBtn" class="button secondary" type="button" data-icon="reload">Restablecer posiciones y tamaños</button></div></div><button id="f11DoneBtn" class="button secondary" type="button" data-icon="check">Terminar edición</button>
+      <span id="streamCount" class="count" aria-live="polite" aria-atomic="true">0/6 paneles</span>
+      <button id="fullscreenBtn" class="button secondary" title="Pantalla completa" aria-label="Pantalla completa" data-icon-only data-icon="fullscreen"></button>
+      <button id="pipBtn" class="button secondary" type="button" title="Picture-in-Picture Multivista" aria-label="Picture-in-Picture Multivista" data-icon-only data-icon="pip"></button>
+      <button id="reloadPageBtn" class="button secondary" type="button" title="Recargar Multivista" aria-label="Recargar Multivista" data-icon-only data-icon="reload"></button>
+      <button id="clockToggleBtn" class="button secondary" type="button" title="Ocultar reloj SHOA" aria-label="Ocultar reloj SHOA" aria-pressed="true" style="display:none" data-icon-only data-icon="clock"></button>
+      <button id="themeToggleBtn" class="button secondary theme-toggle" type="button" title="Cambiar a modo claro" aria-label="Cambiar a modo claro" data-icon-only data-icon="sun"></button>
     </div>
   </header>
   <div id="shoaClock" class="shoa-clock" aria-live="off"><div id="shoaClockTime" class="shoa-clock-time">--:--:--</div><div id="shoaClockDate" class="shoa-clock-date">CARGANDO FECHA</div><div id="shoaClockStatus" class="shoa-clock-status">CONECTANDO CON SHOA</div></div>
   <main>
-    <section class="toolbar">
-      <div class="toolbar-title"><span class="live-dot"></span><div><strong>Centro de Monitoreo Multimedia</strong><small>YouTube • Twitch • Kick • M3U • HLS • Captura Pantalla</small></div></div>
+    <section class="toolbar" data-priority="sources">
+      <div class="toolbar-title"><div><small>YouTube · Twitch · Kick · M3U · HLS · Captura de pantalla</small></div></div>
       <div class="toolbar-actions">
         <div class="toolbar-dropdown">
-          <button id="panelsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="panelsMenu">▦ Fuentes y paneles ▾</button>
+          <button id="panelsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="panelsMenu" data-icon="grid">Fuentes y paneles</button>
           <div class="toolbar-menu sources-menu" id="panelsMenu" hidden>
             <div class="menu-section-title">PANELES</div>
-            <button id="addBtn" class="button secondary">＋ Agregar panel</button>
-            <button id="closeAllBtn" class="button secondary danger-action">✕ Cerrar todos los paneles</button>
+            <button id="addBtn" class="button secondary" data-icon="add">Agregar panel</button>
+            <button id="closeAllBtn" class="button secondary danger-action" data-icon="close-all">Cerrar todos los paneles</button>
             <div class="menu-section-title">IMPORTAR FUENTES</div>
-            <button id="captureScreenBtn" class="button secondary">▣ Capturar ventana / pantalla</button>
-            <button id="remoteM3uBtn" class="button secondary">↗ Importar URL</button>
-            <label class="button secondary file-button">▤ Importar archivo M3U<input id="m3uFile" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl"></label>
+            <button id="captureScreenBtn" class="button secondary" data-icon="screen">Capturar ventana / pantalla</button>
+            <button id="remoteM3uBtn" class="button secondary" data-icon="link">Importar URL</button>
+            <label class="button secondary file-button" data-icon="file">Importar archivo M3U<input id="m3uFile" type="file" aria-label="Importar archivo M3U" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl"></label>
           </div>
         </div>
         <div class="toolbar-dropdown">
-          <button id="playbackMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="playbackMenu">▶ Reproducción ▾</button>
+          <button id="playbackMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="playbackMenu" data-icon="play">Reproducción</button>
           <div class="toolbar-menu" id="playbackMenu" hidden>
-            <button id="playAllBtn" class="button secondary">▶ Reproducir Todo</button>
-            <button id="stopAllBtn" class="button secondary">■ Detener Todo</button>
+            <button id="playAllBtn" class="button secondary" data-icon="play">Reproducir todo</button>
+            <button id="stopAllBtn" class="button secondary" data-icon="stop">Detener todo</button>
           </div>
         </div>
-        <button id="channelDropdownBtn" class="button secondary" aria-expanded="false">☷ Lista de canales ▾</button>
-        <button id="ledriumBtn" class="button secondary" aria-expanded="false">▣ Cámaras YouTube/Ledrium ▾</button>
+        <button id="channelDropdownBtn" class="button secondary" aria-expanded="false" aria-controls="channelBrowser" data-icon="list">Lista de canales</button>
+        <button id="ledriumBtn" class="button secondary" aria-expanded="false" aria-controls="channelBrowser" data-icon="camera">Cámaras YouTube/Ledrium</button>
 
         <div class="toolbar-dropdown">
-          <button id="optionsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="optionsMenu">⚙ Opciones ▾</button>
+          <button id="optionsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="optionsMenu" data-icon="settings">Opciones</button>
           <div class="toolbar-menu" id="optionsMenu" hidden>
-            <button id="normalReloadBtn" class="button secondary" type="button">↻ Recargar Multivista</button>
-            <button id="normalForceReloadBtn" class="button secondary" type="button">⟳ Recarga forzada</button>
-            <button id="clockOptionBtn" class="button secondary" type="button" aria-pressed="true">Reloj SHOA: Activado</button>
+            <button type="button" class="button secondary cof-scale-option">Escala COF: 200 %</button><button type="button" class="button secondary cof-pip-option" data-icon="pip">PiP Modo COF</button>
+            <button id="normalReloadBtn" class="button secondary" type="button" data-icon="reload">Recargar Multivista</button>
+            <button id="normalForceReloadBtn" class="button secondary" type="button" data-icon="force-reload">Recarga forzada</button>
+            <button id="clockOptionBtn" class="button secondary" type="button" aria-pressed="true" data-icon="clock">Reloj SHOA: Activado</button>
             <button id="cofPresentation" class="button secondary" type="button">COF: Separado</button><button id="normalCofSlot" class="button secondary" type="button">Posición COF: 6</button><button id="normalCofOpacity" class="button secondary" type="button">Fondo COF: Sólido</button>
-            <button id="cofToggleBtn" class="button secondary" type="button" aria-pressed="false">Modo COF: Desactivado</button>
-            <button id="fitModeBtn" class="button secondary" title="Alternar entre proporción original y llenar el panel sin deformar">▣ Ajuste: Proporcional</button>
-            <button id="editBtn" class="button secondary">✥ Editar diseño</button>
-            <button id="saveBtn" class="button secondary">💾 Guardar vista</button>
+            <button id="cofToggleBtn" class="button secondary" type="button" aria-pressed="false" data-icon="grid">Modo COF: Desactivado</button>
+            <button id="fitModeBtn" class="button secondary" title="Alternar entre proporción original y llenar el panel sin deformar" data-icon="contain">Ajuste: Proporcional</button>
+            <button id="editBtn" class="button secondary" data-icon="move">Editar diseño</button>
+            <button id="saveBtn" class="button secondary" data-icon="save">Guardar vista</button>
           </div>
         </div>
       </div>
     </section>
     <section id="playlistInfo" class="playlist-info" hidden></section>
-    <section id="channelBrowser" class="channel-browser" hidden><div class="channel-browser-head"><div><strong>Canales disponibles</strong><small id="channelListCount">Selecciona un canal para abrirlo en un panel</small></div><div class="channel-browser-actions"><button id="refreshChannelsBtn" class="button secondary">↻ Actualizar listado</button><button id="hideChannelsBtn" class="button secondary">Ocultar canales</button></div></div><div id="channelList" class="channel-list"></div></section>
+    <section id="channelBrowser" class="channel-browser" aria-labelledby="channelBrowserTitle" hidden><div class="channel-browser-head"><div><strong id="channelBrowserTitle">Canales disponibles</strong><small id="channelListCount" role="status">Selecciona un canal para abrirlo en un panel</small></div><div class="channel-browser-actions"><button id="refreshChannelsBtn" class="button secondary" data-icon="reload">Actualizar listado</button><button id="hideChannelsBtn" class="button secondary">Ocultar canales</button></div></div><div id="channelList" class="channel-list"></div></section>
     <section id="dashboard" class="dashboard" aria-live="polite"></section>
     <section id="emptyState" class="empty-state">
-      <div class="empty-icon">▣</div><h2>Tu multivista está lista</h2>
-      <p>Agrega un enlace de YouTube, Twitch o Kick, o importa una lista M3U para comenzar.</p>
-      <button class="button primary" id="emptyAddBtn">＋ Agregar primera transmisión</button>
+      <div class="empty-icon" data-icon="grid" data-icon-only aria-hidden="true"></div><h2>Agrega tu primera transmisión</h2>
+      <p>Pega un enlace de YouTube, Twitch, Kick o HLS, o importa una lista M3U.</p>
+      <button class="button primary" id="emptyAddBtn" data-icon="add">Agregar transmisión</button>
     </section>
     <footer><span>Multivista 1.1.0</span><span>La configuración se guarda en este dispositivo</span></footer>
   </main>
-  <dialog id="addDialog" class="dialog">
+  <dialog id="addDialog" class="dialog" aria-labelledby="addDialogTitle" aria-describedby="addDialogHint">
     <form id="addForm" method="dialog">
-      <div class="dialog-head"><div><h2>Agregar transmisión</h2><p>Usa un enlace de YouTube, Twitch, Kick o una URL de vídeo/HLS.</p></div><button type="button" class="icon-button" id="closeDialog">×</button></div>
-      <label for="streamName">Nombre del panel</label><input id="streamName" placeholder="Ej. Cámara acceso norte">
+      <div class="dialog-head"><div><h2 id="addDialogTitle">Agregar transmisión</h2><p>Usa un enlace de YouTube, Twitch, Kick o una URL de vídeo/HLS.</p></div><button type="button" class="icon-button" id="closeDialog" data-icon-only aria-label="Cerrar diálogo" data-icon="close"></button></div>
+      <label for="streamName">Nombre del panel</label><input id="streamName" autofocus placeholder="Ej. Cámara acceso norte">
       <label for="streamUrl">URL de transmisión</label><input id="streamUrl" required placeholder="https://youtube.com/watch?v=...">
-      <div class="dialog-hint">Admite YouTube, Twitch, Kick, enlaces .m3u8 y vídeo directo compatible con el navegador.</div>
+      <div id="addDialogHint" class="dialog-hint">Admite YouTube, Twitch, Kick, enlaces .m3u8 y vídeo directo compatible con el navegador.</div>
       <div class="dialog-actions"><button type="button" class="button secondary" id="cancelDialog">Cancelar</button><button class="button primary" type="submit">Agregar panel</button></div>
     </form>
   </dialog>
-  <aside id="cofPanel" aria-label="Franjas operacionales"><button type="button" class="cof-pip-btn" title="Picture-in-Picture COF" aria-label="Picture-in-Picture COF">▣ PiP</button><div id="cofIntegratedClock"><div class="cof-clock-block"><div id="cofClockTime" class="shoa-clock-time">--:--:--</div><div id="cofClockDate" class="shoa-clock-date"></div><div class="cof-clock-sync"></div></div><div class="cof-weather"><div class="cof-weather-title">El Tiempo<br>Santiago de Chile</div><div class="cof-weather-values"><strong class="cof-weather-now">-- °C</strong><span>Mín. <b class="cof-weather-min">--</b></span><span>Máx. <b class="cof-weather-max">--</b></span></div><div class="cof-weather-condition">--</div><div class="cof-weather-humidity" style="font-size:11px"></div><div class="cof-weather-status">Open-Meteo · esperando datos</div></div></div><div class="cof-heading">MODO COF <span class="cof-sync"></span></div><section data-unit="u4"><div class="cof-unit">U4 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section><section data-unit="u1415"><div class="cof-unit">U14 / U15 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section></aside>
+  <aside id="cofPanel" aria-label="Franjas operacionales"><button type="button" class="cof-pip-btn" title="Picture-in-Picture COF" aria-label="Picture-in-Picture COF" data-icon="pip">PiP</button><div id="cofIntegratedClock"><div class="cof-clock-block"><div id="cofClockTime" class="shoa-clock-time">--:--:--</div><div id="cofClockDate" class="shoa-clock-date"></div><div class="cof-clock-sync"></div></div><div class="cof-weather"><div class="cof-weather-title">El Tiempo<br>Santiago de Chile</div><div class="cof-weather-values"><strong class="cof-weather-now">-- °C</strong><span>Mín. <b class="cof-weather-min">--</b></span><span>Máx. <b class="cof-weather-max">--</b></span></div><img class="cof-weather-icon" src="assets/weather/unknown.svg?v=1" alt="" width="32" height="32"><div class="cof-weather-condition">--</div><div class="cof-weather-humidity" style="font-size:11px"></div><div class="cof-weather-status">Open-Meteo · esperando datos</div></div></div><div class="cof-heading"><span class="cof-sync"></span></div><section data-unit="u4"><div class="cof-unit">U4 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section><section data-unit="u1415"><div class="cof-unit">U14 / U15 <strong class="cof-count">--:--:--</strong></div><div class="cof-current"></div><div class="cof-range"></div><div class="cof-next"></div></section></aside>
   <div id="toast" class="toast" role="status"></div>
-  <script src="js/cof.js?v=5"></script>
+  <script src="js/cof.js?v=6"></script>
+  <script src="js/cof-shoa.js?v=1"></script>
   <script>
   (() => {
-    const CLOCK_API = 'https://multivista-shoa-meteo.onrender.com/api/time';
     const timeNode = document.getElementById('shoaClockTime');
     const dateNode = document.getElementById('shoaClockDate');
     const statusNode = document.getElementById('shoaClockStatus');
-    let serverEpoch = null, syncedAt = 0, syncOk = false;
     const themeButton = document.getElementById('themeToggleBtn');
     const clockButton = document.getElementById('clockToggleBtn');
     let clockVisible = true;
     try { clockVisible = localStorage.getItem('multivista-clock-visible') !== '0'; } catch {}
     const clockOption = document.getElementById('clockOptionBtn');
-    function updateClockPreference(){document.body.classList.toggle('clock-hidden',!clockVisible);clockOption.textContent='Reloj SHOA: '+(clockVisible?'Activado':'Desactivado');clockOption.setAttribute('aria-pressed',String(clockVisible));clockButton.setAttribute('aria-pressed',String(clockVisible));clockButton.title=clockVisible?'Ocultar reloj SHOA':'Mostrar reloj SHOA';clockButton.setAttribute('aria-label',clockButton.title);clockButton.textContent=clockVisible?'🕒':'◷';}
+    function updateClockPreference(){document.body.classList.toggle('clock-hidden',!clockVisible);clockOption.textContent='Reloj SHOA: '+(clockVisible?'Activado':'Desactivado');clockOption.setAttribute('aria-pressed',String(clockVisible));clockButton.setAttribute('aria-pressed',String(clockVisible));clockButton.title=clockVisible?'Ocultar reloj SHOA':'Mostrar reloj SHOA';clockButton.setAttribute('aria-label',clockButton.title);clockButton.dataset.icon=clockVisible?'clock':'clock-off';}
     updateClockPreference();
     if (clockButton) clockButton.addEventListener('click', () => {
       clockVisible = !clockVisible;
@@ -224,7 +225,7 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
       clockButton.title = clockVisible ? 'Ocultar reloj SHOA' : 'Mostrar reloj SHOA';
       clockButton.setAttribute('aria-label', clockButton.title);
       clockButton.setAttribute('aria-pressed', String(clockVisible));
-      clockButton.textContent = clockVisible ? '🕒' : '◷';
+      clockButton.dataset.icon = clockVisible ? 'clock' : 'clock-off';
     });
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     function updateFullscreenVisibility() {
@@ -247,38 +248,23 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
           : 'Cambiar a modo ' + (savedTheme === 'light' ? 'oscuro' : 'claro');
         themeButton.setAttribute('aria-label', themeButton.title);
         themeButton.setAttribute('aria-pressed', String(lightMode));
+        themeButton.dataset.icon = lightMode ? 'moon' : 'sun';
       }
     }
-    function renderClock() {
-      const now = serverEpoch === null ? Date.now() : serverEpoch + (performance.now() - syncedAt);
-      const date = new Date(now);
-      timeNode.textContent = new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(date);
-      dateNode.textContent = new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(date).toLocaleUpperCase('es-CL');
-      statusNode.textContent = syncOk ? 'HORA OFICIAL · SHOA' : 'SIN SINCRONIZACIÓN SHOA';
-      statusNode.classList.toggle('is-synced',syncOk);
+    const timeFormat=new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+    const dateFormat=new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+    window.startMultivistaClock(({now,source,lastSync})=>{
+      const synced=!!source,last=lastSync===null?'':' · última '+timeFormat.format(lastSync);
+      timeNode.textContent=timeFormat.format(now);
+      dateNode.textContent=dateFormat.format(now).toLocaleUpperCase('es-CL');
+      const status=synced?'SHOA · SINCRONIZADO · '+source+last:'SIN SINCRONIZACIÓN SHOA · REFERENCIAL'+last;
+      statusNode.textContent=status;
+      statusNode.classList.toggle('is-synced',synced);
       document.getElementById('cofClockTime').textContent=timeNode.textContent;
       document.getElementById('cofClockDate').textContent=dateNode.textContent;
-      window.renderCOF?.(now,syncOk);
-    }
-    async function synchronizeClock() {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 5000);
-        let response;
-        try { response = await fetch(CLOCK_API,{cache:'no-store',signal:controller.signal}); if(!response.ok)throw Error('SHOA primary unavailable'); } catch { response=await fetch('https://multivista-ledrium-proxy.onrender.com/api/time',{cache:'no-store',signal:AbortSignal.timeout(5000)}); } finally { clearTimeout(timeout); }
-        if (!response.ok) throw new Error('HTTP '+response.status);
-        const data = await response.json();
-        if (!Number.isFinite(data.unixMs)) throw new Error('Respuesta horaria inválida');
-        serverEpoch=data.unixMs; syncedAt=performance.now(); syncOk=true;
-      } catch(error) {
-        syncOk=false; console.warn('[Multivista] Error de sincronización SHOA:',error);
-      }
-      renderClock();
-    }
-    renderClock();
-    setInterval(renderClock,250);
-    synchronizeClock();
-    setInterval(synchronizeClock,60000);
+      window.renderCOF?.(now,synced);
+      document.querySelector('#cofPanel .cof-sync').textContent=status;
+    });
     updateFullscreenVisibility();
     window.addEventListener('resize',updateFullscreenVisibility);
     window.addEventListener('keydown',event=>{if(event.key==='F11')setTimeout(updateFullscreenVisibility,100)});
@@ -294,8 +280,8 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script src="js/app.js?v=20261212-05"></script>
-  <script src="js/f11-layout.js?v=1"></script>
+  <script src="js/app.js?v=20261226-accessibility"></script>
+  <script src="js/f11-layout.js?v=3"></script>
 <script>
 (() => {
  const key='multivista-cof-presentation', buttons=['cofPresentation','f11CofPresentation'].map(id=>document.getElementById(id));
@@ -305,12 +291,12 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
  const slots=['normalCofSlot','f11CofSlot'].map(id=>document.getElementById(id)), opacity=['normalCofOpacity','f11CofOpacity'].map(id=>document.getElementById(id));
  let slot=6,half=false;try{slot=Math.max(1,Math.min(6,parseInt(localStorage.getItem('multivista-cof-slot'),10)||6));half=localStorage.getItem('multivista-cof-half')==='1'}catch{}
  let card=null;
- function sync(){const status=source.querySelector('.cof-sync');const synced=status.textContent.startsWith('SHOA ·');status.classList.toggle('is-synced',synced);const clockStatus=source.querySelector('.cof-clock-sync');clockStatus.textContent=status.textContent;clockStatus.classList.toggle('is-synced',synced);if(!card||!card.isConnected)return;card.querySelector('.cof-grid-time').textContent=document.getElementById('cofClockTime').textContent;card.querySelector('.cof-grid-date').textContent=document.getElementById('cofClockDate').textContent;const holiday=card.querySelector('.cof-holiday');holiday.textContent=source.dataset.holiday?'Feriado nacional · '+source.dataset.holiday:source.dataset.calendarReady==='false'?'Calendario de feriados no disponible':'';holiday.hidden=!holiday.textContent;for(const section of card.querySelectorAll('section[data-unit]'))section.dataset.dayKind=source.querySelector('section[data-unit="'+section.dataset.unit+'"]').dataset.dayKind||'';card.querySelector('.cof-clock-sync').textContent=status.textContent;card.querySelector('.cof-clock-sync').classList.toggle('is-synced',synced);card.querySelector('.cof-sync').textContent=status.textContent;card.querySelector('.cof-sync').classList.toggle('is-synced',synced);for(const sel of ['.cof-current','.cof-range','.cof-count','.cof-next']){const a=source.querySelectorAll(sel),b=card.querySelectorAll(sel);a.forEach((el,i)=>{if(sel==='.cof-next'){if(b[i].innerHTML!==el.innerHTML)b[i].innerHTML=el.innerHTML;}else if(b[i].textContent!==el.textContent)b[i].textContent=el.textContent;b[i].classList.toggle('cof-soon',el.classList.contains('cof-soon'));b[i].classList.toggle('cof-imminent',el.classList.contains('cof-imminent'))})}}
+ function sync(){const status=source.querySelector('.cof-sync');const synced=status.textContent.startsWith('SHOA ·');status.classList.toggle('is-synced',synced);const clockStatus=source.querySelector('.cof-clock-sync');clockStatus.textContent=status.textContent;clockStatus.classList.toggle('is-synced',synced);if(!card||!card.isConnected)return;card.querySelector('.cof-grid-time').textContent=document.getElementById('cofClockTime').textContent;card.querySelector('.cof-grid-date').textContent=document.getElementById('cofClockDate').textContent;const holiday=card.querySelector('.cof-holiday');holiday.textContent=source.dataset.holiday?'Feriado nacional · '+source.dataset.holiday:source.dataset.calendarReady==='false'?'Calendario de feriados no disponible':'';holiday.hidden=!holiday.textContent;for(const section of card.querySelectorAll('section[data-unit]')){const origin=source.querySelector('section[data-unit="'+section.dataset.unit+'"]');section.dataset.dayKind=origin.dataset.dayKind||'';const phase=origin.style.getPropertyValue('--cof-alert-phase');if(phase)section.style.setProperty('--cof-alert-phase',phase);else section.style.removeProperty('--cof-alert-phase');}card.querySelector('.cof-clock-sync').textContent=status.textContent;card.querySelector('.cof-clock-sync').classList.toggle('is-synced',synced);card.querySelector('.cof-sync').textContent=status.textContent;card.querySelector('.cof-sync').classList.toggle('is-synced',synced);for(const sel of ['.cof-current','.cof-range','.cof-count','.cof-next']){const a=source.querySelectorAll(sel),b=card.querySelectorAll(sel);a.forEach((el,i)=>{if(sel==='.cof-next'){if(b[i].innerHTML!==el.innerHTML)b[i].innerHTML=el.innerHTML;}else if(b[i].textContent!==el.textContent)b[i].textContent=el.textContent;b[i].classList.toggle('cof-soon',el.classList.contains('cof-soon'));b[i].classList.toggle('cof-imminent',el.classList.contains('cof-imminent'))})}}
  function apply(){const body=document.body, panels=Array.from(dashboard.children).filter(el=>el.matches('.panel')&&el.id!=='cofGridCard');const n=panels.length;
  const ready=mode==='panel'&&body.classList.contains('browser-fullscreen')&&body.classList.contains('cof-enabled')&&n<6&&!panels.some(el=>el.matches('.wide,.full,.tall,.small'));
  if(body.classList.contains('cof-half')!==half)body.classList.toggle('cof-half',half);for(const b of slots){b.textContent='Posición COF: Panel '+slot;b.hidden=mode!=='panel';b.disabled=b.hidden}for(const b of opacity){b.textContent='Fondo COF: '+(half?'50 % transparente':'Sólido');b.hidden=mode==='panel';b.disabled=b.hidden}
  const integrated=mode==='integrated'||(mode==='panel'&&!ready);if(body.classList.contains('cof-panel-ready')!==ready)body.classList.toggle('cof-panel-ready',ready);if(body.classList.contains('cof-integrated')!==integrated)body.classList.toggle('cof-integrated',integrated);
- if(ready){const total=Math.max(n+1,slot),cols=total>=5?3:total>=3?2:total;dashboard.style.setProperty('--cof-slot-col',(slot-1)%cols+1);dashboard.style.setProperty('--cof-slot-row',Math.floor((slot-1)/cols)+1);dashboard.style.setProperty('--cof-cols',cols);dashboard.style.setProperty('--cof-rows',Math.ceil(total/cols));if(!card||!card.isConnected){card=document.createElement('article');card.id='cofGridCard';card.className='panel';card.innerHTML='<button type="button" class="cof-pip-btn" title="Picture-in-Picture COF" aria-label="Picture-in-Picture COF">▣ PiP</button><div class="cof-grid-clock"><div class="cof-clock-block"><div class="shoa-clock-time cof-grid-time"></div><div class="shoa-clock-date cof-grid-date"></div><div class="cof-holiday" hidden></div><div class="cof-clock-sync"></div></div><div class="cof-weather"><div class="cof-weather-title">El Tiempo<br>Santiago de Chile</div><div class="cof-weather-values"><strong class="cof-weather-now">-- °C</strong><span>Mín. <b class="cof-weather-min">--</b></span><span>Máx. <b class="cof-weather-max">--</b></span></div><div class="cof-weather-condition">--</div><div class="cof-weather-humidity" style="font-size:11px"></div><div class="cof-weather-status">Open-Meteo · esperando datos</div></div></div>'+source.querySelector('.cof-heading').outerHTML+Array.from(source.querySelectorAll('section')).map(el=>el.outerHTML).join('');dashboard.append(card);}sync();}
+ if(ready){const total=Math.max(n+1,slot),cols=total>=5?3:total>=3?2:total;dashboard.style.setProperty('--cof-slot-col',(slot-1)%cols+1);dashboard.style.setProperty('--cof-slot-row',Math.floor((slot-1)/cols)+1);dashboard.style.setProperty('--cof-cols',cols);dashboard.style.setProperty('--cof-rows',Math.ceil(total/cols));if(!card||!card.isConnected){card=document.createElement('article');card.id='cofGridCard';card.className='panel';card.innerHTML='<button type="button" class="cof-pip-btn" title="Picture-in-Picture COF" aria-label="Picture-in-Picture COF" data-icon="pip">PiP</button><div class="cof-grid-clock"><div class="cof-clock-block"><div class="shoa-clock-time cof-grid-time"></div><div class="shoa-clock-date cof-grid-date"></div><div class="cof-holiday" hidden></div><div class="cof-clock-sync"></div></div><div class="cof-weather"><div class="cof-weather-title">El Tiempo<br>Santiago de Chile</div><div class="cof-weather-values"><strong class="cof-weather-now">-- °C</strong><span>Mín. <b class="cof-weather-min">--</b></span><span>Máx. <b class="cof-weather-max">--</b></span></div><img class="cof-weather-icon" src="assets/weather/unknown.svg?v=1" alt="" width="32" height="32"><div class="cof-weather-condition">--</div><div class="cof-weather-humidity" style="font-size:11px"></div><div class="cof-weather-status">Open-Meteo · esperando datos</div></div></div>'+source.querySelector('.cof-heading').outerHTML+Array.from(source.querySelectorAll('section')).map(el=>el.outerHTML).join('');dashboard.append(card);}sync();}
  else if(card){card.remove();card=null;}
  for(const b of buttons)b.textContent='Presentación COF: '+labels[modes.indexOf(mode)]+(mode==='panel'&&body.classList.contains('browser-fullscreen')&&body.classList.contains('cof-enabled')&&!ready?' (flotante por falta de espacio)':'');
  }
@@ -326,24 +312,9 @@ async function forceMultivistaReload(){
  location.replace(url.href);
 }
 for(const id of ['f11ForceReloadBtn','normalForceReloadBtn'])document.getElementById(id).addEventListener('click',forceMultivistaReload);</script>
-<script>
-(() => {
- const body=document.body;
- const url='https://api.open-meteo.com/v1/forecast?latitude=-33.45&longitude=-70.67&current=temperature_2m,weather_code,is_day&daily=temperature_2m_min,temperature_2m_max&timezone=America%2FSantiago&forecast_days=1&temperature_unit=celsius';
- const dateFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'});
- const today=()=>{const p=Object.fromEntries(dateFmt.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
- let data=null,lastAttempt=0,busy=false,failed=false,obs=null,dmcAttempt=0,dmcBusy=false; async function dmcTick(){if(dmcBusy||Date.now()-dmcAttempt<300000)return;dmcBusy=true;dmcAttempt=Date.now();try{const r=await fetch('https://multivista-shoa-meteo.onrender.com/api/weather/current',{signal:AbortSignal.timeout(20000),cache:'no-store'});if(!r.ok)throw Error('DMC unavailable');const j=await r.json(),o=j.observation;if(!j.ok||!Number.isFinite(o?.temperature)||!Number.isFinite(o.epoch)||Date.now()-o.epoch>1800000||o.epoch>Date.now()+120000)throw Error('DMC timestamp unavailable or stale');obs=o;}catch{obs=null;}finally{dmcBusy=false;paint();}}
- const active=()=>body.classList.contains('browser-fullscreen')&&body.classList.contains('cof-enabled')&&(body.classList.contains('cof-integrated')||body.classList.contains('cof-panel-ready'));
- const fmt=n=>Number.isFinite(n)?Math.round(n)+' °C':'-- °C';
- function condition(code,day){if(code===0)return day===1?'☀ Soleado':'☾ Despejado';if(code===1)return day===1?'🌤 Mayormente soleado':'☾ Mayormente despejado';if(code===2)return '⛅ Parcialmente nublado';if(code===3)return '☁ Nublado';if([45,48].includes(code))return '🌫 Niebla';if([51,53,55,56,57].includes(code))return '🌦 Llovizna';if([61,63,65,66,67,80,81,82].includes(code))return '🌧 Lluvia';if([71,73,75,77,85,86].includes(code))return '❄ Nieve';if([95,96,99].includes(code))return '⛈ Tormenta';return 'Estado no disponible'}
- function paint(){const valid=data&&data.day===today(),measured=obs&&Date.now()-obs.epoch<=1800000;for(const el of document.querySelectorAll('.cof-weather')){el.querySelector('.cof-weather-now').textContent=measured?obs.temperature.toFixed(1).replace('.',',')+' °C':fmt(valid?data.now:null);el.querySelector('.cof-weather-condition').textContent=valid?condition(data.code,data.isDay):'--';el.querySelector('.cof-weather-min').textContent=fmt(valid?data.min:null);el.querySelector('.cof-weather-max').textContent=fmt(valid?data.max:null);const humidity=el.querySelector('.cof-weather-humidity');if(humidity)humidity.textContent=measured&&Number.isFinite(obs.humidity)?'Humedad '+obs.humidity+' %':'';el.querySelector('.cof-weather-status').textContent=measured?'MeteoChile · Quinta Normal'+(valid?' · Pronóstico Open-Meteo':''):valid?'Open-Meteo · '+data.time+(failed?' · sin actualización':'')+(Date.now()-data.fetched>1800000?' · datos antiguos':''):failed?'Open-Meteo · datos no disponibles':'Open-Meteo · esperando datos';}}
- async function tick(){if(!active())return;dmcTick();paint();const now=Date.now(),interval=failed?60000:300000;if(busy||(now-lastAttempt<interval&&(!data||data.day===today()||now-lastAttempt<60000)))return;busy=true;lastAttempt=now;const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);try{const res=await fetch(url,{signal:controller.signal,cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const j=await res.json(),d=j.daily,c=j.current;if(![c?.temperature_2m,d?.temperature_2m_min?.[0],d?.temperature_2m_max?.[0]].every(Number.isFinite)||d?.time?.[0]!==today())throw Error('Invalid weather data');data={code:c.weather_code,isDay:c.is_day,now:c.temperature_2m,min:d.temperature_2m_min[0],max:d.temperature_2m_max[0],day:d.time[0],time:String(c.time).slice(11,16),fetched:Date.now()};failed=false;}catch(e){failed=true;console.warn('[COF] Tiempo no disponible',e)}finally{clearTimeout(timeout);busy=false;paint()}}
- new MutationObserver(tick).observe(body,{attributes:true,attributeFilter:['class']});setInterval(tick,15000);tick();
-})();
-</script>
+<script src="js/cof-weather.js?v=2"></script>
+<script src="js/cof-scale.js?v=2"></script>
 <script>
 (()=>{const key='multivista-shoa-background',modes=['transparent','solid','half'],labels=['Transparente','Sólido','50 % transparente'],button=document.getElementById('f11ClockBackground');let mode='transparent';try{const v=localStorage.getItem(key);if(modes.includes(v))mode=v}catch{}function apply(){document.body.classList.toggle('shoa-bg-solid',mode==='solid');document.body.classList.toggle('shoa-bg-half',mode==='half');button.textContent='Fondo SHOA: '+labels[modes.indexOf(mode)]}button.addEventListener('click',()=>{mode=modes[(modes.indexOf(mode)+1)%3];try{localStorage.setItem(key,mode)}catch{}apply()});apply()})();
-</script><script>
-(()=>{const original=window.renderCOF;if(!original)return;window.renderCOF=(...args)=>{original(...args);for(const el of document.querySelectorAll('#cofPanel .cof-next')){const lines=el.textContent.split('\n');if(lines.length<2)continue;el.replaceChildren(...lines.map((line,i)=>{const span=document.createElement('span');span.className=i===0?'cof-next-first':'cof-next-second';span.textContent=line;return span}))}}})();
 </script></body>
 </html>

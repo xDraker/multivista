@@ -1,5 +1,7 @@
 # Matriz de pruebas de regresión
 
+> **Referencia histórica del 12/12/2026.** No representa el estado actual. Para el seguimiento consolidado al 26/12/2026, consultar [AUDIT_STATUS.md](AUDIT_STATUS.md). Los números del plan son identificadores de intervención, no números de pull requests de GitHub.
+
 Estado inicial: todas pendientes; no son resultados ejecutados. Registrar fecha, commit, navegador/OS, entorno, resultado (PASS/FAIL/BLOCKED), evidencia sin secretos y hallazgo asociado. Ejecutar pruebas aplicables a cada PR y suite completa antes de hitos de producción.
 
 | ID | Caso | Criterio de aceptación |
@@ -43,3 +45,4 @@ Seis cámaras 24h; seis IPTV 24h; mezcla 48h; COF 72h; PiP 8h; 30 ciclos de red;
 
 ## Validación PR-01
 Solo documentación: revisar enlaces relativos, consistencia de los 40 identificadores y alcance del diff. No afirmar que se ejecutaron pruebas multimedia o de seguridad.
+

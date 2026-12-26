@@ -1,5 +1,7 @@
 # Plan de saneamiento v1.0
 
+> **Referencia histórica del 12/12/2026.** No representa el estado actual. Para el seguimiento consolidado al 26/12/2026, consultar [AUDIT_STATUS.md](AUDIT_STATUS.md). Los números del plan son identificadores de intervención, no números de pull requests de GitHub.
+
 40 intervenciones propuestas en 8 etapas. Los números son identificadores del plan, no números reales de GitHub. PR-01 documental; todos los demás pendientes. Cada rama nace de main actualizado, un objetivo por PR, revisión, pruebas aplicables, rollback y aprobación antes de fusionar. No modificar Render sin autorización. Priorizar incidentes reales sobre el orden previsto.
 
 | PR | Rama | Entregable |
@@ -57,3 +59,4 @@
 
 ## Política de PR
 Registrar hallazgos, archivos, cambios, riesgos, pruebas ejecutadas y pendientes, impacto Render y rollback. No eliminar funciones sin aprobación. Mantener ambos botones de recarga. No migrar de framework ni contratar infraestructura sin decisión expresa. Si aparece una credencial comprometida, revocar/rotar de inmediato con autorización y gestionar divulgación privada. El aislamiento urgente de experimentos puede adelantarse. Ver [auditoría](AUDIT.md) y [matriz](TEST_MATRIX.md).
+
