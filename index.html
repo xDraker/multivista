@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/multivista-favicon.svg">
   <link rel="shortcut icon" href="assets/multivista-favicon.svg">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/styles.css?v=20261226-header">
+  <link rel="stylesheet" href="css/styles.css?v=20261226-menus">
   <link rel="stylesheet" href="css/icons.css?v=1">
   <style>
   body.clock-hidden .shoa-clock{display:none!important}
@@ -141,7 +141,7 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
   </header>
   <div id="shoaClock" class="shoa-clock" aria-live="off"><div id="shoaClockTime" class="shoa-clock-time">--:--:--</div><div id="shoaClockDate" class="shoa-clock-date">CARGANDO FECHA</div><div id="shoaClockStatus" class="shoa-clock-status">CONECTANDO CON SHOA</div></div>
   <main>
-    <section class="toolbar">
+    <section class="toolbar" data-priority="sources">
       <div class="toolbar-title"><div><small>YouTube · Twitch · Kick · M3U · HLS · Captura de pantalla</small></div></div>
       <div class="toolbar-actions">
         <div class="toolbar-dropdown">
@@ -159,8 +159,8 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
         <div class="toolbar-dropdown">
           <button id="playbackMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="playbackMenu" data-icon="play">Reproducción</button>
           <div class="toolbar-menu" id="playbackMenu" hidden>
-            <button id="playAllBtn" class="button secondary" data-icon="play">Reproducir Todo</button>
-            <button id="stopAllBtn" class="button secondary" data-icon="stop">Detener Todo</button>
+            <button id="playAllBtn" class="button secondary" data-icon="play">Reproducir todo</button>
+            <button id="stopAllBtn" class="button secondary" data-icon="stop">Detener todo</button>
           </div>
         </div>
         <button id="channelDropdownBtn" class="button secondary" aria-expanded="false" data-icon="list">Lista de canales</button>
@@ -186,9 +186,9 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
     <section id="channelBrowser" class="channel-browser" hidden><div class="channel-browser-head"><div><strong>Canales disponibles</strong><small id="channelListCount">Selecciona un canal para abrirlo en un panel</small></div><div class="channel-browser-actions"><button id="refreshChannelsBtn" class="button secondary" data-icon="reload">Actualizar listado</button><button id="hideChannelsBtn" class="button secondary">Ocultar canales</button></div></div><div id="channelList" class="channel-list"></div></section>
     <section id="dashboard" class="dashboard" aria-live="polite"></section>
     <section id="emptyState" class="empty-state">
-      <div class="empty-icon" data-icon="grid" data-icon-only aria-hidden="true"></div><h2>Tu multivista está lista</h2>
-      <p>Agrega un enlace de YouTube, Twitch o Kick, o importa una lista M3U para comenzar.</p>
-      <button class="button primary" id="emptyAddBtn" data-icon="add">Agregar primera transmisión</button>
+      <div class="empty-icon" data-icon="grid" data-icon-only aria-hidden="true"></div><h2>Agrega tu primera transmisión</h2>
+      <p>Pega un enlace de YouTube, Twitch, Kick o HLS, o importa una lista M3U.</p>
+      <button class="button primary" id="emptyAddBtn" data-icon="add">Agregar transmisión</button>
     </section>
     <footer><span>Multivista 1.1.0</span><span>La configuración se guarda en este dispositivo</span></footer>
   </main>
@@ -280,7 +280,7 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script src="js/app.js?v=20261226-header"></script>
+  <script src="js/app.js?v=20261226-menus"></script>
   <script src="js/f11-layout.js?v=2"></script>
 <script>
 (() => {
