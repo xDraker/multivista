@@ -33,7 +33,7 @@ function watchLive(s,entry){
 }
 function socialSource(url){try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))return null;const h=u.hostname.toLowerCase();const kind=['twitch.tv','www.twitch.tv','m.twitch.tv'].includes(h)?'twitch':['kick.com','www.kick.com'].includes(h)?'kick':null;const channel=u.pathname.match(/^\/([a-z0-9_][a-z0-9_-]*)\/?$/i)?.[1];if(kind&&channel&&!['directory','videos','settings','search','browse','following','categories','subscriptions','login','signup','about','downloads'].includes(channel.toLowerCase()))return {kind,channel};}catch{}return null}
 function classify(url){const social=socialSource(url);if(social)return social.kind;if(liveHandle(url)||youtubeId(url))return'youtube';if(/\/api\/stream\/whep\/[a-z0-9_-]+(?:\?|$)/i.test(url))return'whep';if(/\.m3u8?(?:$|[?#])/i.test(url))return'hls';if(/\.ts(?:$|[?#])/i.test(url))return'mpegts';return'video'}
-function save(){localStorage.setItem(STORE,JSON.stringify(streams.map(({id,name,url,size,tall,muted,capture,crop})=>({id,name,url,size,tall,muted,capture:Boolean(capture),crop}))));}
+function save(){localStorage.setItem(STORE,JSON.stringify(streams.map(({id,name,url,size,tall,muted,capture,crop,fit})=>({id,name,url,size,tall,muted,fit,capture:Boolean(capture),crop}))));}
 function load(){try{streams=JSON.parse(localStorage.getItem(STORE)||'[]').slice(0,6)}catch{streams=[]}streams.forEach(migrateLive);save();render()}
 function addStream(name,url){if(streams.length>=6){toast('Máximo de 6 paneles');return}if(!url||!/^https?:\/\//i.test(url)){toast('Introduce una URL válida (http o https)');return}streams.push({id:id(),name:name.trim()||'Transmisión '+(streams.length+1),url,size:'medium',tall:false,muted:true});save();render();const added=streams[streams.length-1];if(socialSource(added.url)){const card=dashboard.querySelector('[data-id="'+added.id+'"]');if(card)startPlayer(added,card.querySelector('.player-wrap'),card)}toast('Panel agregado')}
 function removeStream(pid){destroyPlayer(pid);const card=dashboard.querySelector('[data-id="'+pid+'"]');card?.querySelector('.player-wrap')?.replaceChildren();streams=streams.filter(s=>s.id!==pid);save();render();toast('Panel cerrado y transmisión detenida')}
@@ -48,7 +48,7 @@ const wrap=document.createElement('div');wrap.className='player-wrap';wrap.id='p
 const foot=document.createElement('div');foot.className='panel-foot';const type=s.capture?'CAPTURA':classify(s.url).toUpperCase();const urlText=document.createElement('span');urlText.textContent=isTvn(s)?'TVN · CAPTURA LOCAL':s.capture?'VENTANA / PANTALLA':type+' · '+(new URL(s.url).hostname);const change=document.createElement('button');change.textContent='Cambiar fuente';change.onclick=()=>changeSource(s);foot.append(urlText,change);card.append(head,wrap,foot);dashboard.append(card);
 card.addEventListener('dragstart',e=>{if(!editMode){e.preventDefault();return}card.classList.add('dragging');e.dataTransfer.setData('text/plain',s.id)});card.addEventListener('dragend',()=>card.classList.remove('dragging'));card.addEventListener('dragover',e=>{if(editMode)e.preventDefault()});card.addEventListener('drop',e=>{if(!editMode)return;e.preventDefault();const from=e.dataTransfer.getData('text/plain'),to=s.id;const a=streams.findIndex(x=>x.id===from),b=streams.findIndex(x=>x.id===to);if(a<0||b<0)return;const [m]=streams.splice(a,1);streams.splice(b,0,m);const dragged=dashboard.querySelector('[data-id="'+from+'"]');const target=dashboard.querySelector('[data-id="'+to+'"]');if(dragged&&target){const rect=target.getBoundingClientRect();if(e.clientY>rect.top+rect.height/2)target.after(dragged);else target.before(dragged)}save()});
 }document.querySelector('#editBtn').dataset.icon=editMode?'check':'move';document.querySelector('#editBtn').textContent=editMode?'Terminar edición':'Editar diseño';document.body.classList.toggle('edit-mode',editMode)}
-function togglePanelFit(s,card,button){s.fit=s.fit==='fill'?'contain':'fill';card.classList.toggle('fit-fill',s.fit==='fill');card.classList.toggle('fit-contain',s.fit==='contain');button.dataset.icon=s.fit==='fill'?'fill':'contain';button.title=s.fit==='fill'?'Ajuste individual: Llenar sin deformar':'Ajuste individual: Proporcional';button.setAttribute('aria-label',button.title);save();toast(s.fit==='fill'?'Panel ajustado para llenar sin deformar':'Panel ajustado a proporción original')}
+function togglePanelFit(s,card,button){if(s.capture&&s.crop){toast("El recorte conserva su proporción. Restablécelo para cambiar el ajuste.");return;}s.fit=s.fit==='fill'?'contain':'fill';card.classList.toggle('fit-fill',s.fit==='fill');card.classList.toggle('fit-contain',s.fit==='contain');button.dataset.icon=s.fit==='fill'?'fill':'contain';button.title=s.fit==='fill'?'Ajuste individual: Llenar sin deformar':'Ajuste individual: Proporcional';button.setAttribute('aria-label',button.title);save();toast(s.fit==='fill'?'Panel ajustado para llenar sin deformar':'Panel ajustado a proporción original')}
 function cycleSize(s){const sizes=['small','medium','wide','full'];s.size=sizes[(sizes.indexOf(s.size||'medium')+1)%sizes.length];const card=dashboard.querySelector('[data-id="'+s.id+'"]');if(card){card.classList.remove('small','wide','full');if(s.size!=='medium')card.classList.add(s.size)}save()}
 function updateMuteButton(s,card){const button=card?.querySelector('.panel-tools button:nth-child(2)');if(button){button.dataset.icon=s.muted?'mute':'audio';button.title=s.muted?'Activar audio':'Silenciar audio';button.setAttribute('aria-label',button.title)}}
 function syncMuteState(s){const p=players.get(s.id);if(!p)return;let muted=s.muted;if(p.video)muted=p.video.muted;else if(p.player?.isMuted)try{muted=p.player.isMuted()}catch{}if(muted!==s.muted){s.muted=muted;save()}updateMuteButton(s,dashboard.querySelector('[data-id="'+s.id+'"]'))}
@@ -291,14 +291,25 @@ const IPTV_MODE_STORE='multivista-iptv-routes-v1';
 function getIptvRouteMemory(){try{return JSON.parse(localStorage.getItem(IPTV_MODE_STORE)||'{}')}catch{return {}}}
 function rememberIptvMode(url,mode){const data=getIptvRouteMemory();data[url]=mode;try{localStorage.setItem(IPTV_MODE_STORE,JSON.stringify(data))}catch{}}
 function getIptvProxyUrl(url){return IPTV_PROXY_BASE+'/iptv?url='+encodeURIComponent(url)}
+// El marco conserva la proporción de la selección en píxeles de la fuente.
+// Su contenedor sigue al panel incluso si render() mueve la captura a otra celda.
 function applyCaptureCrop(s,video){
+ const frame=video.parentElement;
+ if(!frame?.classList.contains('capture-frame'))return;
  const c=s.crop;
- if(!c){video.style.removeProperty('width');video.style.removeProperty('height');video.style.removeProperty('left');video.style.removeProperty('top');video.style.removeProperty('object-fit');video.style.removeProperty('right');video.style.removeProperty('bottom');return;}
+ if(!c||!video.videoWidth||!video.videoHeight){
+  frame.style.width=frame.style.height='100%';
+  for(const key of ['width','height','left','top','right','bottom','object-fit'])video.style.removeProperty(key);
+  return;
+ }
+ const ratio=(video.videoWidth*c.w)/(video.videoHeight*c.h);
+ frame.style.width='min(100cqw, '+(100*ratio)+'cqh)';
+ frame.style.height='min(100cqh, '+(100/ratio)+'cqw)';
  video.style.setProperty('width',(100/c.w)+'%','important');
  video.style.setProperty('height',(100/c.h)+'%','important');
  video.style.setProperty('left',(-100*c.x/c.w)+'%','important');
  video.style.setProperty('top',(-100*c.y/c.h)+'%','important');
- video.style.setProperty('object-fit','fill','important');
+ video.style.setProperty('object-fit','contain','important');
  video.style.right='auto';video.style.bottom='auto';
 }
 function openCaptureCrop(s){
@@ -306,9 +317,10 @@ function openCaptureCrop(s){
  if(!video?.videoWidth){toast('Inicia la captura antes de recortar');return;}
  const dialog=document.createElement('dialog');dialog.className='dialog';dialog.style.width='min(850px,94vw)';
  const title=document.createElement('h2');title.textContent='Seleccionar área de captura';
- const hint=document.createElement('p');hint.textContent='Arrastra sobre la imagen para seleccionar el área. Puedes repetir la selección.';
- const stage=document.createElement('div');stage.style.cssText='position:relative;width:100%;margin:12px 0;touch-action:none;overflow:hidden;cursor:crosshair';
- const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.style.cssText='display:block;width:100%;height:auto;max-height:55vh;object-fit:fill';
+ const hint=document.createElement('p');hint.textContent='Arrastra sobre la imagen para seleccionar el área. El recorte se mantendrá centrado y proporcional al cambiar el tamaño del panel.';
+ const stage=document.createElement('div');stage.style.cssText='position:relative;width:100%;margin:12px auto;touch-action:none;overflow:hidden;cursor:crosshair';
+ stage.style.maxWidth=(55*video.videoWidth/video.videoHeight)+'vh';
+ const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.style.cssText='display:block;width:100%;height:auto';
  canvas.getContext('2d').drawImage(video,0,0);
  const selection=document.createElement('div');selection.style.cssText='position:absolute;border:2px dashed #39c889;box-shadow:0 0 0 9999px #0008;pointer-events:none;box-sizing:border-box';
  stage.append(canvas,selection);
@@ -409,7 +421,13 @@ async function shareTvn(item,button){
 function attachCaptureStream(s,wrap,state,card,stream){
  const video=document.createElement('video');
  video.autoplay=true;video.playsInline=true;video.controls=true;video.muted=s.muted;
- video.srcObject=stream;wrap.replaceChildren(video);applyCaptureCrop(s,video);
+ const surface=document.createElement('div'),frame=document.createElement('div');
+ surface.style.cssText='position:absolute;inset:0;container-type:size;display:grid;place-items:center;overflow:hidden;background:#05080e';
+ frame.className='capture-frame';
+ frame.style.cssText='position:relative;overflow:hidden';
+ surface.append(frame);frame.append(video);wrap.replaceChildren(surface);
+ video.addEventListener('resize',()=>applyCaptureCrop(s,video));
+ video.srcObject=stream;applyCaptureCrop(s,video);
  const entry={video,captureStream:stream};players.set(s.id,entry);
  video.play().catch(()=>{});
  // Vigila el elemento de reproducción y lo reanuda si el navegador lo pausa,
