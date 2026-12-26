@@ -1,6 +1,6 @@
 /* Solo las vistas operacionales; el grid de vídeos no cambia. */
 body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel {
-  width: min(460px, calc(100vw - 32px));
+  width: min(var(--cof-overlay-width,460px), max(460px,60vw), calc(100vw - 32px));
   max-height: calc(100dvh - 72px);
   overflow: auto;
 }
@@ -46,3 +46,12 @@ body.browser-fullscreen.cof-enabled.cof-integrated #cofPanel {
 :is(#cofPanel,#cofGridCard).cof-priority :is(.cof-count,.shoa-clock-time,.cof-current) {font-weight:800}
 #cofGridCard.cof-priority {justify-content:safe center}
 #cofGridCard.cof-priority > * {flex-shrink:0}
+
+/* The separated overlay uses the same bounded scale, without resizing videos. */
+body.browser-fullscreen.cof-enabled:not(.cof-integrated) #cofPanel {
+  width:min(var(--cof-separate-width,390px), max(390px,60vw), calc(100vw - 32px));
+  max-height:calc(100dvh - 72px);overflow:auto;
+}
+/* A tile that cannot fit even at the minimum readable scale remains scrollable. */
+#cofGridCard.cof-scroll {overflow:auto!important;justify-content:flex-start}
+#cofPanel.cof-scroll {overflow:auto;pointer-events:auto}
