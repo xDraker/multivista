@@ -5,7 +5,21 @@ window.addEventListener('unhandledrejection',e=>{const box=document.querySelecto
 const dashboard=document.querySelector('#dashboard'),emptyState=document.querySelector('#emptyState'),countEl=document.querySelector('#streamCount'),dialog=document.querySelector('#addDialog'),form=document.querySelector('#addForm'),toastEl=document.querySelector('#toast');
 let streams=[],players=new Map(),editMode=false,toastTimer;
 let backgroundHost=null;
-function getBackgroundHost(){if(!backgroundHost){backgroundHost=document.createElement('div');backgroundHost.id='backgroundPlayers';backgroundHost.setAttribute('aria-hidden','true');backgroundHost.style.cssText='position:fixed;left:-10000px;top:0;width:640px;height:360px;overflow:hidden;pointer-events:none;z-index:-1';document.body.append(backgroundHost)}return backgroundHost}
+function getBackgroundHost(){if(!backgroundHost){backgroundHost=document.createElement('div');backgroundHost.id='backgroundPlayers';backgroundHost.setAttribute('aria-hidden','true');backgroundHost.inert=true;backgroundHost.style.cssText='position:fixed;left:-10000px;top:0;width:640px;height:360px;overflow:hidden;pointer-events:none;z-index:-1';document.body.append(backgroundHost)}return backgroundHost}
+function focusAvailable(...targets){
+ for(const target of targets){if(target?.isConnected&&!target.disabled&&target.getClientRects().length&&!target.closest('[hidden],[inert]')){target.focus();if(document.activeElement===target)return;}}
+}
+function manageDialogFocus(modal,origin=document.activeElement){
+ const menu=origin?.closest('.toolbar-menu');
+ const trigger=menu&&document.querySelector('[aria-controls="'+menu.id+'"]');
+ modal.addEventListener('close',()=>queueMicrotask(()=>{
+  if(document.querySelector('dialog[open]'))return;
+  // Keep focus already moved by the successful action, when still visible.
+  const active=document.activeElement;
+  if(active!==document.body&&!modal.contains(active)&&active.getClientRects().length)return;
+  focusAvailable(origin,trigger,document.querySelector('#emptyAddBtn'),document.querySelector('#panelsMenuBtn'));
+ }),{once:true});
+}
 function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600)}
 function id(){return 'p'+Math.random().toString(36).slice(2,10)}
 function youtubeId(url){try{const u=new URL(url);if(u.hostname.includes('youtu.be'))return u.pathname.slice(1).split('/')[0];if(u.hostname.includes('youtube.com')||u.hostname.includes('youtube-nocookie.com')){if(u.pathname==='/watch')return u.searchParams.get('v');const m=u.pathname.match(/\/(?:embed|live|shorts)\/([^/?]+)/);return m?.[1]||null}}catch{}return null}
@@ -33,28 +47,28 @@ function classify(url){const social=socialSource(url);if(social)return social.ki
 function save(){localStorage.setItem(STORE,JSON.stringify(streams.map(({id,name,url,size,tall,muted,capture,crop})=>({id,name,url,size,tall,muted,capture:Boolean(capture),crop}))));}
 function load(){try{streams=JSON.parse(localStorage.getItem(STORE)||'[]').slice(0,6)}catch{streams=[]}streams.forEach(migrateLive);save();render()}
 function addStream(name,url){if(streams.length>=6){toast('Máximo de 6 paneles');return}if(!url||!/^https?:\/\//i.test(url)){toast('Introduce una URL válida (http o https)');return}streams.push({id:id(),name:name.trim()||'Transmisión '+(streams.length+1),url,size:'medium',tall:false,muted:true});save();render();const added=streams[streams.length-1];if(socialSource(added.url)){const card=dashboard.querySelector('[data-id="'+added.id+'"]');if(card)startPlayer(added,card.querySelector('.player-wrap'),card)}toast('Panel agregado')}
-function removeStream(pid){destroyPlayer(pid);const card=dashboard.querySelector('[data-id="'+pid+'"]');card?.querySelector('.player-wrap')?.replaceChildren();streams=streams.filter(s=>s.id!==pid);save();render();toast('Panel cerrado y transmisión detenida')}
+function removeStream(pid){const focused=dashboard.querySelector('[data-id="'+pid+'"]')?.contains(document.activeElement);destroyPlayer(pid);const card=dashboard.querySelector('[data-id="'+pid+'"]');card?.querySelector('.player-wrap')?.replaceChildren();streams=streams.filter(s=>s.id!==pid);save();render();if(focused)focusAvailable(dashboard.querySelector('.panel-tools button'),document.querySelector('#emptyAddBtn'),document.querySelector('#panelsMenuBtn'));toast('Panel cerrado y transmisión detenida')}
 function replaceStream(pid,channel){const current=streams.find(s=>s.id===pid);if(!current)return false;const entry=players.get(pid);if(entry?.backgroundSlot)entry.backgroundSlot.remove();destroyPlayer(pid);current.name=channel.name;current.url=channel.url;current.muted=true;save();render();const card=dashboard.querySelector('[data-id="'+pid+'"]'),wrap=card?.querySelector('.player-wrap');if(card&&wrap)startPlayer(current,wrap,card);return true}
-function askPanelToReplace(channel,onSuccess){let picker=document.querySelector('#replacePanelDialog');if(!picker){picker=document.createElement('dialog');picker.id='replacePanelDialog';picker.className='dialog replace-dialog';picker.innerHTML='<div class="dialog-head"><div><h2>Reemplazar un panel</h2><p>Ya tienes 6 paneles ocupados. ¿Cuál deseas reemplazar por este canal?</p></div><button type="button" class="icon-button" data-close aria-label="Cerrar">×</button></div><div class="replace-panel-list"></div><div class="dialog-actions"><button type="button" class="button secondary" data-close>Cancelar</button></div>';picker.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>picker.close()));document.body.append(picker)}const list=picker.querySelector('.replace-panel-list');list.innerHTML='';streams.forEach((stream,index)=>{const button=document.createElement('button');button.type='button';button.className='replace-panel-option';const name=document.createElement('strong');name.textContent='Panel '+(index+1)+': '+stream.name;const source=document.createElement('small');source.textContent=stream.url;button.append(name,source);button.addEventListener('click',()=>{if(replaceStream(stream.id,channel)){picker.close();if(onSuccess)onSuccess();toast('Panel '+(index+1)+' reemplazado por '+channel.name)}});list.append(button)});if(typeof picker.showModal==='function')picker.showModal();else picker.setAttribute('open','')}
+function askPanelToReplace(channel,onSuccess){let picker=document.querySelector('#replacePanelDialog');if(!picker){picker=document.createElement('dialog');picker.id='replacePanelDialog';picker.className='dialog replace-dialog';picker.setAttribute('aria-labelledby','replacePanelTitle');picker.innerHTML='<div class="dialog-head"><div><h2 id="replacePanelTitle">Reemplazar un panel</h2><p>Ya tienes 6 paneles ocupados. ¿Cuál deseas reemplazar por este canal?</p></div><button type="button" class="icon-button" data-close aria-label="Cerrar" data-icon="close" data-icon-only></button></div><div class="replace-panel-list"></div><div class="dialog-actions"><button type="button" class="button secondary" data-close>Cancelar</button></div>';picker.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>picker.close()));document.body.append(picker)}const list=picker.querySelector('.replace-panel-list');list.innerHTML='';streams.forEach((stream,index)=>{const button=document.createElement('button');button.type='button';button.className='replace-panel-option';const name=document.createElement('strong');name.textContent='Panel '+(index+1)+': '+stream.name;const source=document.createElement('small');source.textContent=stream.url;button.append(name,source);button.addEventListener('click',()=>{if(replaceStream(stream.id,channel)){picker.close();if(onSuccess)onSuccess();toast('Panel '+(index+1)+' reemplazado por '+channel.name)}});list.append(button)});manageDialogFocus(picker);if(typeof picker.showModal==='function')picker.showModal();else picker.setAttribute('open','')}
 function destroyPlayer(pid){const p=players.get(pid);if(p){try{if(p.watchdogTimer)clearInterval(p.watchdogTimer);if(p.refreshTimer)clearInterval(p.refreshTimer);if(p.captureWatchTimer)clearInterval(p.captureWatchTimer);if(p.captureStream)p.captureStream.getTracks().forEach(track=>track.stop());if(p.player?.destroy)p.player.destroy();if(p.hls)p.hls.destroy();if(p.mpegts)p.mpegts.destroy();if(p.peerConnection)p.peerConnection.close();if(p.whepSessionUrl)fetch(p.whepSessionUrl,{method:'DELETE',keepalive:true}).catch(()=>{})}catch{}players.delete(pid)}}
-function render(){const liveNodes=new Map();for(const s of streams){const oldWrap=dashboard.querySelector('[data-id=\"'+s.id+'\"] .player-wrap');if(oldWrap&&players.has(s.id)&&oldWrap.childNodes.length)liveNodes.set(s.id,Array.from(oldWrap.childNodes));}dashboard.innerHTML='';const n=streams.length,cols=n>=5?3:n>=3?2:n||1,rows=Math.max(1,Math.ceil(n/cols));dashboard.className='dashboard panels-'+n;dashboard.style.height=n?'calc(100vh - 235px)':'auto';dashboard.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';dashboard.style.gridTemplateRows=n?'repeat('+rows+',minmax(0,1fr))':'none';countEl.textContent=streams.length+' / 6 PANELES';emptyState.hidden=streams.length>0;for(const s of streams){const card=document.createElement('article');card.className='panel '+(s.fit==='fill'?'fit-fill ':s.fit==='contain'?'fit-contain ':'')+(s.size==='small'?'small':s.size==='wide'?'wide':s.size==='full'?'full':'')+(s.tall?' tall':'');card.dataset.id=s.id;card.draggable=editMode;
+function render(){const liveNodes=new Map();for(const s of streams){const oldWrap=dashboard.querySelector('[data-id=\"'+s.id+'\"] .player-wrap');if(oldWrap&&players.has(s.id)&&oldWrap.childNodes.length)liveNodes.set(s.id,Array.from(oldWrap.childNodes));}dashboard.innerHTML='';const n=streams.length,cols=n>=5?3:n>=3?2:n||1,rows=Math.max(1,Math.ceil(n/cols));dashboard.className='dashboard panels-'+n;dashboard.style.height=n?'calc(100vh - 235px)':'auto';dashboard.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';dashboard.style.gridTemplateRows=n?'repeat('+rows+',minmax(0,1fr))':'none';countEl.textContent=streams.length+'/6 paneles';document.querySelector('.toolbar').dataset.priority=n?'playback':'sources';emptyState.hidden=streams.length>0;for(const s of streams){const card=document.createElement('article');card.className='panel '+(s.fit==='fill'?'fit-fill ':s.fit==='contain'?'fit-contain ':'')+(s.size==='small'?'small':s.size==='wide'?'wide':s.size==='full'?'full':'')+(s.tall?' tall':'');card.dataset.id=s.id;card.draggable=editMode;
 const head=document.createElement('div');head.className='panel-head';head.innerHTML='<span class="panel-name"></span><span class="panel-state">● LISTO</span><div class="panel-tools"></div>';head.querySelector('.panel-name').textContent=s.name;
-const tools=head.querySelector('.panel-tools');const addTool=(label,title,fn)=>{const b=document.createElement('button');b.className='icon-button';b.textContent=label;b.title=title;b.onclick=fn;tools.append(b)};
-addTool('↻','Recargar transmisión',()=>{startPlayer(s,wrap,card);toast('Recargando '+s.name)});addTool(s.muted?'🔇':'🔊','Activar o silenciar audio',()=>toggleMute(s));addTool(s.fit==='fill'?'▧':'◫',s.fit==='fill'?'Ajuste individual: Llenar sin deformar':'Ajuste individual: Proporcional',e=>togglePanelFit(s,card,e.currentTarget));if(s.capture)addTool('⌗','Recortar área de captura',()=>openCaptureCrop(s));addTool('▣','Picture-in-Picture',()=>panelPip(s));addTool('⛶','Maximizar panel',()=>maximize(card));addTool('×','Quitar panel',()=>removeStream(s.id));
-const wrap=document.createElement('div');wrap.className='player-wrap';wrap.id='player-'+s.id;const placeholder=document.createElement('div');placeholder.className='placeholder';placeholder.innerHTML='<b>▶</b>Presiona reproducir para iniciar';const play=document.createElement('button');play.className='button primary';play.textContent='▶ Reproducir';play.onclick=()=>startPlayer(s,wrap,card);placeholder.append(document.createElement('br'),play);wrap.append(placeholder);if(liveNodes.has(s.id)){wrap.innerHTML='';liveNodes.get(s.id).forEach(node=>wrap.append(node));}
+const tools=head.querySelector('.panel-tools');const addTool=(icon,title,fn)=>{const b=document.createElement('button');b.className='icon-button';b.dataset.icon=icon;b.setAttribute('data-icon-only','');b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;tools.append(b)};
+addTool('reload','Recargar transmisión',()=>{startPlayer(s,wrap,card);toast('Recargando '+s.name)});addTool(s.muted?'mute':'audio',s.muted?'Activar audio':'Silenciar audio',()=>toggleMute(s));addTool(s.fit==='fill'?'fill':'contain',s.fit==='fill'?'Ajuste individual: Llenar sin deformar':'Ajuste individual: Proporcional',e=>togglePanelFit(s,card,e.currentTarget));if(s.capture)addTool('crop','Recortar área de captura',()=>openCaptureCrop(s));addTool('pip','Picture-in-Picture',()=>panelPip(s));addTool('fullscreen','Maximizar panel',()=>maximize(card));addTool('close','Quitar panel',()=>removeStream(s.id));
+const wrap=document.createElement('div');wrap.className='player-wrap';wrap.id='player-'+s.id;const placeholder=document.createElement('div');placeholder.className='placeholder';placeholder.innerHTML='<b data-icon="play" data-icon-only aria-hidden="true"></b>Presiona reproducir para iniciar';const play=document.createElement('button');play.className='button primary';play.dataset.icon='play';play.textContent='Reproducir';play.onclick=()=>startPlayer(s,wrap,card);placeholder.append(document.createElement('br'),play);wrap.append(placeholder);if(liveNodes.has(s.id)){wrap.innerHTML='';liveNodes.get(s.id).forEach(node=>wrap.append(node));}
 const foot=document.createElement('div');foot.className='panel-foot';const type=s.capture?'CAPTURA':classify(s.url).toUpperCase();const urlText=document.createElement('span');urlText.textContent=s.capture?'VENTANA / PANTALLA':type+' · '+(new URL(s.url).hostname);const change=document.createElement('button');change.textContent='Cambiar fuente';change.onclick=()=>changeSource(s);foot.append(urlText,change);card.append(head,wrap,foot);dashboard.append(card);
 card.addEventListener('dragstart',e=>{if(!editMode){e.preventDefault();return}card.classList.add('dragging');e.dataTransfer.setData('text/plain',s.id)});card.addEventListener('dragend',()=>card.classList.remove('dragging'));card.addEventListener('dragover',e=>{if(editMode)e.preventDefault()});card.addEventListener('drop',e=>{if(!editMode)return;e.preventDefault();const from=e.dataTransfer.getData('text/plain'),to=s.id;const a=streams.findIndex(x=>x.id===from),b=streams.findIndex(x=>x.id===to);if(a<0||b<0)return;const [m]=streams.splice(a,1);streams.splice(b,0,m);const dragged=dashboard.querySelector('[data-id="'+from+'"]');const target=dashboard.querySelector('[data-id="'+to+'"]');if(dragged&&target){const rect=target.getBoundingClientRect();if(e.clientY>rect.top+rect.height/2)target.after(dragged);else target.before(dragged)}save()});
-}document.querySelector('#editBtn').textContent=editMode?'Terminar edición':'Editar diseño';document.body.classList.toggle('edit-mode',editMode)}
-function togglePanelFit(s,card,button){s.fit=s.fit==='fill'?'contain':'fill';card.classList.toggle('fit-fill',s.fit==='fill');card.classList.toggle('fit-contain',s.fit==='contain');button.textContent=s.fit==='fill'?'▧':'◫';button.title=s.fit==='fill'?'Ajuste individual: Llenar sin deformar':'Ajuste individual: Proporcional';button.setAttribute('aria-label',button.title);save();toast(s.fit==='fill'?'Panel ajustado para llenar sin deformar':'Panel ajustado a proporción original')}
+}document.querySelector('#editBtn').dataset.icon=editMode?'check':'move';document.querySelector('#editBtn').textContent=editMode?'Terminar edición':'Editar diseño';document.body.classList.toggle('edit-mode',editMode)}
+function togglePanelFit(s,card,button){s.fit=s.fit==='fill'?'contain':'fill';card.classList.toggle('fit-fill',s.fit==='fill');card.classList.toggle('fit-contain',s.fit==='contain');button.dataset.icon=s.fit==='fill'?'fill':'contain';button.title=s.fit==='fill'?'Ajuste individual: Llenar sin deformar':'Ajuste individual: Proporcional';button.setAttribute('aria-label',button.title);save();toast(s.fit==='fill'?'Panel ajustado para llenar sin deformar':'Panel ajustado a proporción original')}
 function cycleSize(s){const sizes=['small','medium','wide','full'];s.size=sizes[(sizes.indexOf(s.size||'medium')+1)%sizes.length];const card=dashboard.querySelector('[data-id="'+s.id+'"]');if(card){card.classList.remove('small','wide','full');if(s.size!=='medium')card.classList.add(s.size)}save()}
-function updateMuteButton(s,card){const button=card?.querySelector('.panel-tools button:nth-child(2)');if(button){button.textContent=s.muted?'🔇':'🔊';button.title=s.muted?'Activar audio':'Silenciar audio';button.setAttribute('aria-label',button.title)}}
+function updateMuteButton(s,card){const button=card?.querySelector('.panel-tools button:nth-child(2)');if(button){button.dataset.icon=s.muted?'mute':'audio';button.title=s.muted?'Activar audio':'Silenciar audio';button.setAttribute('aria-label',button.title)}}
 function syncMuteState(s){const p=players.get(s.id);if(!p)return;let muted=s.muted;if(p.video)muted=p.video.muted;else if(p.player?.isMuted)try{muted=p.player.isMuted()}catch{}if(muted!==s.muted){s.muted=muted;save()}updateMuteButton(s,dashboard.querySelector('[data-id="'+s.id+'"]'))}
 function toggleMute(s){const p=players.get(s.id);const nextMuted=!s.muted;s.muted=nextMuted;if(p?.social){const card=dashboard.querySelector('[data-id="'+s.id+'"]'),wrap=card?.querySelector('.player-wrap');if(p.social==='twitch'&&p.player?.setMuted){try{p.player.setMuted(nextMuted)}catch{if(card&&wrap)startPlayer(s,wrap,card)}}else if(card&&wrap)startPlayer(s,wrap,card);updateMuteButton(s,card);save();return}if(p?.player?.mute){if(nextMuted)p.player.mute();else p.player.unMute()}if(p?.video)p.video.muted=nextMuted;updateMuteButton(s,dashboard.querySelector('[data-id="'+s.id+'"]'));save()}
 setInterval(()=>{for(const s of streams)syncMuteState(s)},500)
 
 let pipComposite=null;
 function stopCompositePip(){
- const p=pipComposite;if(!p)return;pipComposite=null;if(p.cof){p.video.pause();p.video.srcObject=null;document.body.classList.remove('cof-pip-active');document.querySelectorAll('.cof-pip-option').forEach(b=>b.textContent='▣ PiP Modo COF');}clearInterval(p.timer);p.stream.getTracks().forEach(t=>t.stop());p.video.remove();
+ const p=pipComposite;if(!p)return;pipComposite=null;if(p.cof){p.video.pause();p.video.srcObject=null;document.body.classList.remove('cof-pip-active');document.querySelectorAll('.cof-pip-option').forEach(b=>{b.dataset.icon='pip';b.textContent='PiP Modo COF'});}clearInterval(p.timer);p.stream.getTracks().forEach(t=>t.stop());p.video.remove();
 }
 function pipSupported(video){return !!(video&&(video.requestPictureInPicture&&document.pictureInPictureEnabled||video.webkitSetPresentationMode&&video.webkitSupportsPresentationMode?.('picture-in-picture')))}
 async function openVideoPip(video){
@@ -85,7 +99,7 @@ async function panelPip(s){
   const old=card.querySelector('.pip-guide');if(old)old.remove();
   const guide=document.createElement('div');guide.className='pip-guide';guide.style.cssText='display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface,#172334);color:inherit;font-size:13px;line-height:1.4;border-bottom:1px solid var(--line)';
   const message=document.createElement('span');message.style.flex='1';message.textContent=instruction;
-  const close=document.createElement('button');close.type='button';close.className='icon-button';close.textContent='×';close.setAttribute('aria-label','Cerrar ayuda PiP');close.onclick=()=>guide.remove();
+  const close=document.createElement('button');close.type='button';close.className='icon-button';close.dataset.icon='close';close.setAttribute('data-icon-only','');close.setAttribute('aria-label','Cerrar ayuda PiP');close.onclick=()=>guide.remove();
   guide.append(message,close);card.querySelector('.player-wrap')?.before(guide);
   toast(instruction);return;
  }
@@ -133,7 +147,7 @@ async function openCofPip(){
  };
  let stream;try{draw();stream=canvas.captureStream(5)}catch(e){toast('PiP COF: '+e.message);return;}
  const video=document.createElement('video');video.muted=true;video.playsInline=true;video.autoplay=true;video.srcObject=stream;video.style.cssText='position:fixed;bottom:0;left:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.append(video);
- pipComposite={cof:true,video,stream,timer:setInterval(draw,200)};document.body.classList.add('cof-pip-active');document.querySelectorAll('.cof-pip-option').forEach(b=>b.textContent='▣ Cerrar PiP COF');
+ pipComposite={cof:true,video,stream,timer:setInterval(draw,200)};document.body.classList.add('cof-pip-active');document.querySelectorAll('.cof-pip-option').forEach(b=>{b.dataset.icon='pip-exit';b.textContent='Cerrar PiP COF'});
  video.addEventListener('leavepictureinpicture',()=>{if(pipComposite?.video===video)stopCompositePip()});
  video.addEventListener('webkitpresentationmodechanged',()=>{if(video.webkitPresentationMode==='inline'&&pipComposite?.video===video)stopCompositePip()});
  try{await video.play();if(pipComposite?.video!==video)return;await openVideoPip(video)}catch(e){if(pipComposite?.video===video)stopCompositePip();toast('PiP COF: '+e.message)}
@@ -144,9 +158,9 @@ document.addEventListener('click',e=>{if(e.target.closest('.cof-pip-btn,.cof-pip
 async function combinedPip(){
  if(pipComposite){const p=pipComposite;try{if(document.pictureInPictureElement===p.video)await document.exitPictureInPicture();else if(p.video.webkitPresentationMode==='picture-in-picture')p.video.webkitSetPresentationMode('inline')}catch{}stopCompositePip();return;}
  let d=document.querySelector('#pipPicker');if(d)d.remove();
- d=document.createElement('dialog');d.id='pipPicker';d.className='dialog';
- const heading=document.createElement('h2');heading.textContent='Seleccionar fuentes PiP';d.append(heading);
- const note=document.createElement('p');note.textContent='Selecciona una fuente para PiP nativo o varias compatibles para combinar.';d.append(note);
+ d=document.createElement('dialog');d.id='pipPicker';d.className='dialog';d.setAttribute('aria-labelledby','pipPickerTitle');d.setAttribute('aria-describedby','pipPickerNote');
+ const heading=document.createElement('h2');heading.id='pipPickerTitle';heading.textContent='Seleccionar fuentes PiP';d.append(heading);
+ const note=document.createElement('p');note.id='pipPickerNote';note.textContent='Selecciona una fuente para PiP nativo o varias compatibles para combinar.';d.append(note);
  const choices=[];
  for(const s of streams){
   const v=players.get(s.id)?.video, compatible=canCompose(v),native=!!v&&v.readyState>=2&&pipSupported(v);
@@ -159,7 +173,7 @@ async function combinedPip(){
  const cancel=document.createElement('button');cancel.className='button secondary';cancel.textContent='Cancelar';cancel.onclick=()=>d.close();
  d.append(go,cancel);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});
  go.onclick=()=>{const selected=choices.filter(x=>x.input.checked);if(!selected.length){toast('Selecciona una fuente disponible');return;}if(selected.length>1&&selected.some(x=>!x.compatible)){toast('Selecciona una sola fuente nativa o varias fuentes combinables');return;}d.close();if(selected.length===1)panelPip(selected[0].s);else startCompositePip(selected.map(x=>x.s));};
- d.showModal();
+ manageDialogFocus(d);d.showModal();
 }
 async function startCompositePip(selected){
  const sources=selected.filter(s=>canCompose(players.get(s.id)?.video));
@@ -301,17 +315,26 @@ function applyCaptureCrop(s,video){
 function openCaptureCrop(s){
  const video=players.get(s.id)?.video;
  if(!video?.videoWidth){toast('Inicia la captura antes de recortar');return;}
- const dialog=document.createElement('dialog');dialog.className='dialog';dialog.style.width='min(850px,94vw)';
- const title=document.createElement('h2');title.textContent='Seleccionar área de captura';
- const hint=document.createElement('p');hint.textContent='Arrastra sobre la imagen para seleccionar el área. Puedes repetir la selección.';
- const stage=document.createElement('div');stage.style.cssText='position:relative;width:100%;margin:12px 0;touch-action:none;overflow:hidden;cursor:crosshair';
+ const dialog=document.createElement('dialog');dialog.className='dialog';dialog.setAttribute('aria-labelledby','captureCropTitle');dialog.setAttribute('aria-describedby','captureCropHint');dialog.style.width='min(850px,94vw)';
+ const title=document.createElement('h2');title.id='captureCropTitle';title.textContent='Seleccionar área de captura';
+ const hint=document.createElement('p');hint.id='captureCropHint';hint.textContent='Arrastra sobre la imagen o usa las flechas para mover la selección. Mayús + flechas cambia su tamaño.';
+ const stage=document.createElement('div');stage.style.cssText='position:relative;width:100%;margin:12px 0;touch-action:none;overflow:hidden;cursor:crosshair';stage.tabIndex=0;stage.setAttribute('role','group');stage.setAttribute('aria-label','Área seleccionada');stage.setAttribute('aria-describedby','captureCropHint');
  const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.style.cssText='display:block;width:100%;height:auto;max-height:55vh;object-fit:fill';
  canvas.getContext('2d').drawImage(video,0,0);
  const selection=document.createElement('div');selection.style.cssText='position:absolute;border:2px dashed #39c889;box-shadow:0 0 0 9999px #0008;pointer-events:none;box-sizing:border-box';
  stage.append(canvas,selection);
+ const dimensions=document.createElement('p');dimensions.setAttribute('role','status');
  let crop=s.crop?{...s.crop}:{x:0,y:0,w:1,h:1},anchor=null;
- const draw=()=>{Object.assign(selection.style,{left:crop.x*100+'%',top:crop.y*100+'%',width:crop.w*100+'%',height:crop.h*100+'%'})};
+ const draw=()=>{Object.assign(selection.style,{left:crop.x*100+'%',top:crop.y*100+'%',width:crop.w*100+'%',height:crop.h*100+'%'});dimensions.textContent='Área: '+Math.round(crop.w*100)+' % × '+Math.round(crop.h*100)+' % · Posición: '+Math.round(crop.x*100)+' %, '+Math.round(crop.y*100)+' %'};
  const point=e=>{const b=stage.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y:Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))}};
+ stage.addEventListener('keydown',e=>{
+  const delta={ArrowLeft:[-0.02,0],ArrowRight:[0.02,0],ArrowUp:[0,-0.02],ArrowDown:[0,0.02]}[e.key];
+  if(!delta)return;e.preventDefault();const [dx,dy]=delta;
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  if(e.shiftKey){crop.w=clamp(crop.w+dx,.03,1-crop.x);crop.h=clamp(crop.h+dy,.03,1-crop.y);}
+  else{crop.x=clamp(crop.x+dx,0,1-crop.w);crop.y=clamp(crop.y+dy,0,1-crop.h);}
+  draw();
+ });
  stage.onpointerdown=e=>{anchor=point(e);stage.setPointerCapture(e.pointerId)};
  stage.onpointermove=e=>{if(!anchor)return;const p=point(e);crop={x:Math.min(anchor.x,p.x),y:Math.min(anchor.y,p.y),w:Math.abs(p.x-anchor.x),h:Math.abs(p.y-anchor.y)};draw()};
  stage.onpointerup=stage.onpointercancel=()=>{anchor=null};
@@ -320,7 +343,7 @@ function openCaptureCrop(s){
  button('Cancelar',()=>dialog.close());
  button('Restablecer',()=>{delete s.crop;applyCaptureCrop(s,video);save();dialog.close()});
  button('Aplicar recorte',()=>{if(crop.w<0.03||crop.h<0.03){toast('Selecciona un área mayor');return;}s.crop=crop;applyCaptureCrop(s,video);save();dialog.close()});
- dialog.append(title,hint,stage,actions);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});draw();dialog.showModal();
+ dialog.append(title,hint,stage,dimensions,actions);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});draw();manageDialogFocus(dialog);dialog.showModal();
 }
 function attachCaptureStream(s,wrap,state,card,stream){
  const video=document.createElement('video');
@@ -624,7 +647,7 @@ async function importRemotePlaylist(presetUrl){
   showError('No se pudo importar la lista: '+(err?.message||'error desconocido'));
  }
 }
-function toggleDialog(){document.querySelector('#streamName').value='';document.querySelector('#streamUrl').value='';if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')}
+function toggleDialog(){manageDialogFocus(dialog);document.querySelector('#streamName').value='';document.querySelector('#streamUrl').value='';if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')}
 document.querySelector('#remoteM3uBtn').onclick=()=>importRemotePlaylist();
 let activeChannelListUrl='https://raw.githubusercontent.com/xDraker/TV_Chile_Grabable/refs/heads/main/TV%20Chile%20Grabable';
 async function showRemoteChannels(rawUrl){
@@ -691,9 +714,10 @@ async function showRemoteChannels(rawUrl){
   list.innerHTML='';
   const activeChannelUrls=new Set(streams.map(stream=>{try{return new URL(stream.url).href}catch{return stream.url}}));
   channels.forEach((channel,index)=>{
-   const item=document.createElement('article');item.className='channel-item';
+   const item=document.createElement(activeChannelUrls.has(new URL(channel.url).href)?'article':'button');item.className='channel-item';
+   if(item.tagName==='BUTTON')item.type='button';
    const number=document.createElement('span');number.className='channel-number';number.textContent=String(index+1).padStart(2,'0');
-   const details=document.createElement('div');details.className='channel-details';
+   const details=document.createElement('span');details.className='channel-details';
    const title=document.createElement('strong');title.textContent=channel.name;
    const host=document.createElement('small');host.textContent=new URL(channel.url).hostname;
    details.append(title,host);
@@ -702,7 +726,6 @@ async function showRemoteChannels(rawUrl){
    if(alreadyPlaying){
     item.classList.add('channel-in-use');
     item.title='Este canal ya está abierto en un panel';
-    item.setAttribute('aria-disabled','true');
     const status=document.createElement('small');status.className='channel-status';status.textContent='EN REPRODUCCIÓN';
     details.append(status);
    }else{
@@ -711,12 +734,13 @@ async function showRemoteChannels(rawUrl){
    }
    const chooseChannel=()=>{
     const finishSelection=()=>{
+     const next=[...list.querySelectorAll('button.channel-available')].find(el=>el!==item);
      item.remove();
      const remaining=list.querySelectorAll('.channel-item').length;
      label.textContent=remaining+' canales disponibles · Selecciona uno para reproducir';
      if(streams.length>=6){
-      closeChannelBrowser();
-     }
+      closeChannelBrowser(true);
+     }else focusAvailable(next,document.querySelector('#hideChannelsBtn'));
     };
     if(streams.length>=6){askPanelToReplace(channel,finishSelection);return}
     const stream={id:id(),name:channel.name,url:channel.url,size:'medium',tall:false,muted:true};
@@ -734,19 +758,21 @@ const channelDropdown=document.querySelector('#channelDropdownBtn');
 const channelBrowser=document.querySelector('#channelBrowser');
 const ledriumBtn=document.querySelector('#ledriumBtn');
 const ledriumListUrl=new URL('ledrium-cameras.m3u',window.location.href).href;
-function closeChannelBrowser(){
+function closeChannelBrowser(restore=false){
+ const opener=document.querySelector('[aria-controls=channelBrowser][aria-expanded=true]')||document.querySelector('#panelsMenuBtn');
  channelBrowser.hidden=true;
  channelDropdown.setAttribute('aria-expanded','false');
- channelDropdown.textContent='Lista de Canales ▾';
+ channelDropdown.textContent='Lista de canales';
  ledriumBtn.setAttribute('aria-expanded','false');
- ledriumBtn.textContent='Cámaras Youtube y Leridium ▾';
+ ledriumBtn.textContent='Cámaras YouTube/Ledrium';
+ if(restore)focusAvailable(opener);
 }
 channelDropdown.onclick=()=>{
  if(channelBrowser.hidden){
   closeChannelBrowser();
   channelBrowser.hidden=false;
   channelDropdown.setAttribute('aria-expanded','true');
-  channelDropdown.textContent='Lista de Canales ▴';
+  channelDropdown.textContent='Lista de canales';
   showRemoteChannels('https://raw.githubusercontent.com/xDraker/TV_Chile_Grabable/refs/heads/main/TV%20Chile%20Grabable');
  }else{
   closeChannelBrowser();
@@ -760,10 +786,11 @@ ledriumBtn.onclick=()=>{
  closeChannelBrowser();
  channelBrowser.hidden=false;
  ledriumBtn.setAttribute('aria-expanded','true');
- ledriumBtn.textContent='Cámaras Youtube y Leridium ▴';
+ ledriumBtn.textContent='Cámaras YouTube/Ledrium';
  showRemoteChannels(ledriumListUrl);
 };
-document.querySelector('#hideChannelsBtn').onclick=closeChannelBrowser;
+document.querySelector('#hideChannelsBtn').onclick=()=>closeChannelBrowser(true);
+channelBrowser.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeChannelBrowser(true)}});
 document.querySelector('#refreshChannelsBtn').onclick=()=>showRemoteChannels(activeChannelListUrl);
 
 
@@ -771,10 +798,10 @@ document.querySelector('#addBtn').onclick=toggleDialog;
 document.querySelector('#captureScreenBtn').onclick=addCapturePanel;
 document.querySelector('#playAllBtn').onclick=()=>{let started=0;for(const s of streams){const card=dashboard.querySelector('[data-id=\"'+s.id+'\"]'),wrap=card?.querySelector('.player-wrap');if(card&&wrap){startPlayer(s,wrap,card);started++}}toast(started?'Iniciando '+started+' transmisiones':'No hay paneles para reproducir')};
 document.querySelector('#closeAllBtn').onclick=()=>{if(!streams.length){toast('No hay paneles abiertos');return}for(const s of streams)destroyPlayer(s.id);streams=[];save();render();toast('Todos los paneles cerrados')};
-document.querySelector('#stopAllBtn').onclick=()=>{if(!streams.length){toast('No hay paneles para detener');return}for(const s of streams){destroyPlayer(s.id);const card=dashboard.querySelector('[data-id="'+s.id+'"]'),wrap=card?.querySelector('.player-wrap');if(wrap){wrap.replaceChildren();const placeholder=document.createElement('div');placeholder.className='placeholder';placeholder.innerHTML='<b>▶</b>Reproducción detenida';const play=document.createElement('button');play.className='button primary';play.textContent='▶ Reproducir';play.onclick=()=>startPlayer(s,wrap,card);placeholder.append(document.createElement('br'),play);wrap.append(placeholder)}const state=card?.querySelector('.panel-state');if(state)setPanelStatus(state,'● DETENIDO','disconnected')}toast('Todas las transmisiones detenidas')};document.querySelector('#emptyAddBtn').onclick=toggleDialog;document.querySelector('#closeDialog').onclick=()=>{if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')};document.querySelector('#cancelDialog').onclick=()=>{if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')};
+document.querySelector('#stopAllBtn').onclick=()=>{if(!streams.length){toast('No hay paneles para detener');return}for(const s of streams){destroyPlayer(s.id);const card=dashboard.querySelector('[data-id="'+s.id+'"]'),wrap=card?.querySelector('.player-wrap');if(wrap){wrap.replaceChildren();const placeholder=document.createElement('div');placeholder.className='placeholder';placeholder.innerHTML='<b data-icon="play" data-icon-only aria-hidden="true"></b>Reproducción detenida';const play=document.createElement('button');play.className='button primary';play.dataset.icon='play';play.textContent='Reproducir';play.onclick=()=>startPlayer(s,wrap,card);placeholder.append(document.createElement('br'),play);wrap.append(placeholder)}const state=card?.querySelector('.panel-state');if(state)setPanelStatus(state,'● DETENIDO','disconnected')}toast('Todas las transmisiones detenidas')};document.querySelector('#emptyAddBtn').onclick=toggleDialog;document.querySelector('#closeDialog').onclick=()=>{if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')};document.querySelector('#cancelDialog').onclick=()=>{if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')};
 form.addEventListener('submit',e=>{e.preventDefault();addStream(document.querySelector('#streamName').value,document.querySelector('#streamUrl').value.trim());dialog.close()});
-document.querySelector('#editBtn').onclick=()=>{editMode=!editMode;document.body.classList.toggle('edit-mode',editMode);dashboard.querySelectorAll('.panel').forEach(card=>card.draggable=editMode);document.querySelector('#editBtn').textContent=editMode?'Terminar edición':'Editar diseño';toast(editMode?'Arrastra los paneles para reordenarlos':'Edición finalizada')};
-function setCleanView(enabled){document.body.classList.toggle('clean-view',enabled)}
+document.querySelector('#editBtn').onclick=()=>{editMode=!editMode;document.body.classList.toggle('edit-mode',editMode);dashboard.querySelectorAll('.panel').forEach(card=>card.draggable=editMode);document.querySelector('#editBtn').dataset.icon=editMode?'check':'move';document.querySelector('#editBtn').textContent=editMode?'Terminar edición':'Editar diseño';toast(editMode?'Arrastra los paneles para reordenarlos':'Edición finalizada')};
+function setCleanView(enabled){document.body.classList.toggle('clean-view',enabled);const button=document.querySelector('#fullscreenBtn');const native=Boolean(document.fullscreenElement);button.dataset.icon=native?'fullscreen-exit':'fullscreen';button.title=native?'Salir de pantalla completa':'Pantalla completa';button.setAttribute('aria-label',button.title)}
 document.addEventListener('keydown',event=>{
  if(event.key==='F11'&&!event.repeat){setCleanView(!document.body.classList.contains('clean-view'))}
 });
@@ -841,10 +868,10 @@ document.querySelector('#m3uFile').addEventListener('change',async e=>{
    if(activeUrls.has(normalized)){
     button.textContent='En panel';button.disabled=true;item.classList.add('channel-in-use');
    }else{
-    button.textContent='＋ Abrir';
+    button.dataset.icon='add';button.textContent='Abrir';button.setAttribute('aria-label','Abrir '+channel.name);
     button.addEventListener('click',()=>{
      const finish=()=>{
-      activeUrls.add(normalized);item.remove();
+      activeUrls.add(normalized);const next=[...list.querySelectorAll('.channel-add:not(:disabled)')].find(el=>el!==button);item.remove();focusAvailable(next,document.querySelector('#hideChannelsBtn'));
       const remaining=list.querySelectorAll('.channel-item').length;
       label.textContent=remaining+' canales disponibles · '+file.name;
       if(!remaining)label.textContent='Todos los canales del archivo fueron seleccionados · '+file.name;
@@ -872,7 +899,7 @@ document.querySelector('#m3uFile').addEventListener('change',async e=>{
 }); 
 const fitBtn=document.querySelector('#fitModeBtn');
 let fitMode=localStorage.getItem('multivista-fit-mode')||'contain';
-function applyFitMode(){document.body.classList.toggle('fit-fill',fitMode==='fill');if(fitBtn)fitBtn.textContent=fitMode==='fill'?'Ajuste: Llenar sin deformar':'Ajuste: Proporcional'}
+function applyFitMode(){document.body.classList.toggle('fit-fill',fitMode==='fill');if(fitBtn){fitBtn.dataset.icon=fitMode==='fill'?'fill':'contain';fitBtn.textContent=fitMode==='fill'?'Ajuste: Llenar sin deformar':'Ajuste: Proporcional'}}
 if(fitBtn){applyFitMode();fitBtn.addEventListener('click',()=>{fitMode=fitMode==='contain'?'fill':'contain';localStorage.setItem('multivista-fit-mode',fitMode);applyFitMode();toast(fitMode==='fill'?'El contenido llenará el panel sin deformarse; puede recortar los bordes':'Se conserva la proporción original del contenido')})}
 load();
 // Reanudar automáticamente todas las transmisiones guardadas al abrir o recargar la web.
@@ -890,22 +917,39 @@ autoplaySavedStreams();
 function setupToolbarMenu(buttonId,menuId){
  const button=document.querySelector('#'+buttonId),menu=document.querySelector('#'+menuId);
  if(!button||!menu)return;
- const close=()=>{menu.hidden=true;button.setAttribute('aria-expanded','false');button.textContent=button.textContent.replace('▴','▾')};
+ const close=(restore=false)=>{const inside=menu.contains(document.activeElement);menu.hidden=true;button.setAttribute('aria-expanded','false');if(restore&&inside&&!document.querySelector('dialog[open]'))focusAvailable(button)};
  button.addEventListener('click',event=>{
   event.stopPropagation();
   const opening=menu.hidden;
   document.querySelectorAll('.toolbar-menu').forEach(other=>{other.hidden=true});
-  document.querySelectorAll('.menu-trigger').forEach(trigger=>{trigger.setAttribute('aria-expanded','false');trigger.textContent=trigger.textContent.replace('▴','▾')});
+  document.querySelectorAll('.menu-trigger').forEach(trigger=>{trigger.setAttribute('aria-expanded','false')});
   menu.hidden=!opening;
   button.setAttribute('aria-expanded',String(opening));
-  button.textContent=button.textContent.replace(opening?'▾':'▴',opening?'▴':'▾');
  });
- menu.addEventListener('click',event=>{if(event.target.closest('button')||event.target.closest('label'))close()});
+ menu.addEventListener('click',event=>{if(event.target.closest('button')||event.target.closest('label'))close(true)});
+ menu.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close(true)}});
+ button.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menu.hidden){event.preventDefault();close(true)}});
  document.addEventListener('click',event=>{if(!menu.contains(event.target)&&!button.contains(event.target))close()});
 }
 setupToolbarMenu('panelsMenuBtn','panelsMenu');
 setupToolbarMenu('playbackMenuBtn','playbackMenu');
 setupToolbarMenu('optionsMenuBtn','optionsMenu');
+
+// Preserve the sole options menu and its listeners across the responsive layout.
+const compactMedia=matchMedia('(max-width:850px)');
+const normalOptionsWrap=document.getElementById('normalOptionsWrap');
+const toolbarActions=document.querySelector('.toolbar-actions');
+const topActions=document.querySelector('.top-actions');
+function placeNormalOptions(){
+ const mobile=compactMedia.matches, parent=mobile?topActions.parentElement:toolbarActions;
+ if(normalOptionsWrap.parentElement===parent)return;
+ const active=document.activeElement,hadFocus=normalOptionsWrap.contains(active);
+ if(mobile)parent.insertBefore(normalOptionsWrap,topActions);else parent.append(normalOptionsWrap);
+ if(hadFocus)active.focus({preventScroll:true});
+}
+compactMedia.addEventListener('change',placeNormalOptions);
+placeNormalOptions();
+
 
 
 // Alternar tema claro/oscuro y conservar la preferencia en este dispositivo.
@@ -915,7 +959,7 @@ function applyColorTheme(){
  document.body.classList.toggle('light-mode',colorTheme==='light');
  if(themeToggleBtn){
   const next=colorTheme==='dark'?'claro':'oscuro';
-  themeToggleBtn.textContent='💡';
+  themeToggleBtn.dataset.icon=colorTheme==='light'?'moon':'sun';
   themeToggleBtn.title='Cambiar a modo '+next;
   themeToggleBtn.setAttribute('aria-label','Cambiar a modo '+next);
   themeToggleBtn.setAttribute('aria-pressed',String(colorTheme==='light'));

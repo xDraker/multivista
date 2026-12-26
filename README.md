@@ -1,10 +1,10 @@
 <a href="https://xdraker.github.io/multivista/"><img src="assets/multivista-logo.svg" alt="MULTIVISTA — Live Stream Monitor" width="330"></a>
 
-# Multivista 1.2.0
+# Multivista 1.2.0 (candidata)
 
 [![Licencia AGPL v3](https://img.shields.io/badge/Licencia-AGPL--3.0--only-blue?style=flat-square)](LICENSE)
 [![Desarrollo con asistencia de IA](https://img.shields.io/badge/Desarrollo-Asistido%20por%20IA-7952b3?style=flat-square)](https://ai-label.org/index_es.html)
-[![Versión](https://img.shields.io/badge/Versi%C3%B3n-1.2.0-blue?style=flat-square)](https://github.com/xDraker/multivista)
+[![Versión](https://img.shields.io/badge/Versi%C3%B3n-1.2.0%20candidata-blue?style=flat-square)](https://github.com/xDraker/multivista)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Frontend-222222?style=flat-square&logo=github)](https://xdraker.github.io/multivista/)
 [![Render](https://img.shields.io/badge/Render-Proxy-46E3B7?style=flat-square&logo=render&logoColor=black)](https://render.com/)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
@@ -15,7 +15,7 @@
 ![SHOA](https://img.shields.io/badge/Reloj-SHOA%20NTP-005A9C?style=flat-square)
 ![Paneles](https://img.shields.io/badge/Paneles-Hasta%206-555555?style=flat-square)
 
-Dashboard web para visualizar entre 4 y 6 fuentes de vídeo en una distribución configurable.
+Dashboard web para monitorear hasta seis fuentes de vídeo en una distribución configurable.
 
 ## Fuentes compatibles
 - YouTube y YouTube Live mediante YouTube IFrame Player API.
@@ -31,6 +31,17 @@ Dashboard web para visualizar entre 4 y 6 fuentes de vídeo en una distribución
 5. Activa **Editar diseño** para arrastrar paneles y reordenarlos.
 6. Guarda la vista; paneles y preferencias quedan en LocalStorage.
 
+## Modo COF integrado
+
+Reloj SHOA, franjas U4 y U14/U15, cielo observado por DMC SACLIM, temperatura y humedad DMC EMA y pronóstico Open-Meteo identificado por separado. Usa el backend de Multivista y no requiere PANEL MODO COF.
+
+- Desde **Opciones**, activa Modo COF y elige presentación separada, integrada con SHOA o panel adicional.
+- La escala admite 100, 125, 150, 175, 200, 250 y 300 %. Si el espacio disponible limita el tamaño, muestra la escala efectiva; las transmisiones mantienen su distribución.
+- **PiP Modo COF** está disponible sin entrar en F11, cuando el navegador admite Picture-in-Picture y captura de canvas.
+- En móvil, Opciones queda junto a la marca. Los cuatro accesos principales conservan objetivos táctiles de 44 px.
+
+Consulta el [informe de migración y aceptación](docs/cof-informe.md), la [auditoría UI/UX](docs/audits/ui-ux-final.md) y el [plan técnico consolidado](docs/AUDIT_STATUS.md).
+
 ## Límites importantes
 - M3U es un formato de lista de referencias, no un formato de vídeo. Cada URL incluida debe ser reproducible por el navegador.
 - Los enlaces HLS deben permitir CORS desde el dominio de la aplicación.
@@ -39,7 +50,7 @@ Dashboard web para visualizar entre 4 y 6 fuentes de vídeo en una distribución
 - Los navegadores pueden restringir autoplay y reproducción simultánea de audio. El audio se inicia silenciado y puede activarse individualmente por panel.
 
 ## Publicación
-En GitHub: **Settings → Pages → Deploy from a branch → main → /(root)**.
+En GitHub: **Settings → Pages → Deploy from a branch → main → /(root)**. Esta rama es candidata: la publicación 1.2.0 y cualquier etiqueta/release requieren aprobación tras la validación física.
 
 
 ## Reproducción IPTV con fallback automático
@@ -77,6 +88,3 @@ El [código fuente](https://github.com/xDraker/multivista) está disponible púb
 Multivista se desarrolla bajo dirección humana, con asistencia de herramientas de inteligencia artificial, incluyendo ChatGPT, en tareas de programación, diseño, documentación y resolución de problemas técnicos. Las decisiones y pruebas se realizan bajo supervisión humana. El código puede contener errores o vulnerabilidades y debe validarse antes de utilizarse en entornos críticos.
 
 El uso de IA no implica patrocinio, certificación ni respaldo de sus proveedores. La etiqueta original «Con asistencia de IA» procede de [AI Label](https://ai-label.org/index_es.html) y se distribuye bajo CC0. La licencia AGPL-3.0-only del código propio permanece sin cambios.
-
-### Modo COF integrado
-Reloj SHOA, franjas U4 y U14/U15, estado observado del cielo DMC SACLIM, temperatura/humedad DMC EMA y pronóstico Open-Meteo claramente identificado. Funciona con el backend de Multivista; no requiere PANEL MODO COF. [Cambios y aceptación](docs/cof-informe.md).

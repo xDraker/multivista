@@ -382,3 +382,148 @@ body.light-mode .player-wrap iframe{background:#05080e}
 
 /* Aislar el vídeo ampliado por el recorte dentro de su área de reproducción. */
 .player-wrap{overflow:hidden;isolation:isolate;min-width:0}
+
+/* Lectura y acceso a controles en la vista de gestión. El modo de monitoreo
+   limpio y el panel COF conservan sus dimensiones y prioridades de vídeo. */
+body:not(.clean-view):not(.browser-fullscreen) .brand small{font-size:11px;line-height:1.3;letter-spacing:.7px}
+body:not(.clean-view):not(.browser-fullscreen) .count{font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.4px}
+body:not(.clean-view):not(.browser-fullscreen) .toolbar-title strong{font-size:16px;line-height:1.3}
+body:not(.clean-view):not(.browser-fullscreen) .toolbar-title small{font-size:13px;line-height:1.4}
+body:not(.clean-view):not(.browser-fullscreen) .button{font-size:13px;line-height:1.35}
+body:not(.clean-view):not(.browser-fullscreen) :is(.empty-state,.dialog) h2{font-size:18px;line-height:1.3}
+body:not(.clean-view):not(.browser-fullscreen) .empty-state p{font-size:14px;line-height:1.5}
+body:not(.clean-view):not(.browser-fullscreen) .empty-state .primary{font-size:14px}
+body:not(.clean-view):not(.browser-fullscreen) .dashboard.panels-0:empty{display:none}
+footer{font-size:12px;line-height:1.4;color:var(--muted)}
+body:not(.clean-view):not(.browser-fullscreen) .panel-name{font-size:13px;min-width:0}
+body:not(.clean-view):not(.browser-fullscreen) .panel-state{font-size:11px;letter-spacing:.2px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+body:not(.clean-view):not(.browser-fullscreen) .panel-tools{flex-shrink:0}
+body:not(.clean-view):not(.browser-fullscreen) .panel-foot{font-size:11px;gap:6px}
+body:not(.clean-view):not(.browser-fullscreen) .panel-foot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:not(.clean-view):not(.browser-fullscreen) .panel-foot button{font-size:11px;flex-shrink:0}
+.placeholder{font-size:13px;color:#a5b3c7}
+.channel-browser-head strong{font-size:15px}
+.channel-browser-head small,.channel-number,.channel-details small,.channel-item .channel-status,.menu-section-title,.replace-panel-option small{font-size:12px;letter-spacing:0}
+.channel-details strong,.channel-add,.replace-panel-option strong,.playlist-info{font-size:13px}
+.dialog p,.dialog-hint,.dialog label{font-size:13px;line-height:1.4}
+.dialog input{font-size:16px}
+body.light-mode .dialog label,body.light-mode .panel-foot button{color:#36475c}
+body.light-mode .placeholder{color:#a5b3c7}
+body.light-mode .panel-state{color:#166543}
+body.light-mode .panel-state.status-live{color:#166543}
+body.light-mode .panel-state.status-connecting,body.light-mode .panel-state.status-waiting,body.light-mode .panel-state.status-proxy{color:#174e9c}
+body.light-mode .panel-state.status-recovering{color:#805300}
+body.light-mode .panel-state.status-error,body.light-mode .panel-state.status-disconnected{color:#ad2525}
+body.light-mode #optionsMenu .button:hover{background:#d9e2ed!important}
+body:not(.clean-view):not(.browser-fullscreen) button:focus-visible,body:not(.clean-view):not(.browser-fullscreen) .file-button:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+@media (min-width:851px) and (max-width:1150px){
+  body:not(.clean-view):not(.browser-fullscreen) .dashboard:is(.panels-5,.panels-6) .panel-head{flex-wrap:wrap;height:auto;flex:0 0 auto;padding:5px 8px}
+  body:not(.clean-view):not(.browser-fullscreen) .dashboard:is(.panels-5,.panels-6) .panel-tools{flex-basis:100%;justify-content:flex-end}
+}
+@media (max-width:850px){
+  body:not(.clean-view):not(.browser-fullscreen) .brand{max-width:100%;font-size:13px;letter-spacing:.7px}
+  body:not(.clean-view):not(.browser-fullscreen) .brand-mark{flex:0 0 30px}
+  body:not(.clean-view):not(.browser-fullscreen) .top-actions{gap:6px;flex-wrap:wrap}
+  body:not(.clean-view):not(.browser-fullscreen) .top-actions>.button{width:44px;min-width:44px;height:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;font-size:19px}
+  body:not(.clean-view):not(.browser-fullscreen) #clockToggleBtn[style*="none"]{display:none}
+  body:not(.clean-view):not(.browser-fullscreen) #reloadPageBtn{margin-left:3px}
+  body:not(.clean-view):not(.browser-fullscreen) .toolbar-actions .button,body:not(.clean-view):not(.browser-fullscreen) #optionsMenu .button,body:not(.clean-view):not(.browser-fullscreen) .dialog-actions .button{min-height:44px!important;font-size:13px}
+  body:not(.clean-view):not(.browser-fullscreen) .dashboard .panel:not(#cofGridCard){aspect-ratio:auto}
+  body:not(.clean-view):not(.browser-fullscreen) .dashboard .player-wrap{flex:0 0 auto;aspect-ratio:16/9}
+  body:not(.clean-view):not(.browser-fullscreen) .panel-head{height:auto;flex:0 0 auto;flex-wrap:wrap;padding:6px 7px;gap:6px}
+  body:not(.clean-view):not(.browser-fullscreen) .panel-name{max-width:none;flex:1 1 0}
+  body:not(.clean-view):not(.browser-fullscreen) .panel-state{max-width:55%;margin-left:0}
+  body:not(.clean-view):not(.browser-fullscreen) .panel-tools{display:flex;flex:0 0 100%;flex-wrap:wrap;gap:3px}
+  body:not(.clean-view):not(.browser-fullscreen) .panel-tools .icon-button,body:not(.clean-view):not(.browser-fullscreen) .dialog .icon-button{width:44px;min-width:44px;height:44px;font-size:18px}
+  body:not(.clean-view):not(.browser-fullscreen) .panel-foot{height:auto;min-height:44px;flex:0 0 auto}
+  body:not(.clean-view):not(.browser-fullscreen) .panel-foot button{min-height:44px}
+  .empty-state .primary,.channel-add{min-height:44px}
+  .dialog input{min-height:44px}
+}
+@media (min-width:851px){
+  body:not(.clean-view):not(.browser-fullscreen) .toolbar-title>div{max-width:270px}
+  body:not(.clean-view):not(.browser-fullscreen) .toolbar-actions{gap:7px}
+  body:not(.clean-view):not(.browser-fullscreen) .toolbar-actions>.button,body:not(.clean-view):not(.browser-fullscreen) .toolbar-actions .menu-trigger{padding-inline:9px}
+}
+
+/* Approved compact management header. Do not alter clean/F11 monitoring geometry. */
+body:not(.clean-view):not(.browser-fullscreen) .brand{letter-spacing:0}
+body:not(.clean-view):not(.browser-fullscreen) .brand-name{font-size:22px;font-weight:800;letter-spacing:.2px;margin:0;line-height:1.15}
+body:not(.clean-view):not(.browser-fullscreen) .brand small{letter-spacing:0;font-size:12px;margin-top:2px}
+body:not(.clean-view):not(.browser-fullscreen) .toolbar-title small{margin-top:0;max-width:270px;line-height:1.35}
+body:not(.clean-view):not(.browser-fullscreen) .top-actions>.count{display:inline-flex;align-items:center;color:var(--text);font-size:12px;letter-spacing:0;margin-right:8px;white-space:nowrap;font-variant-numeric:tabular-nums;border:1px solid var(--line);padding:7px 9px;border-radius:6px}
+@media(max-width:850px){
+  body:not(.clean-view):not(.browser-fullscreen) .top-actions{width:100%;justify-content:flex-end}
+  body:not(.clean-view):not(.browser-fullscreen) .top-actions>.count{margin-right:auto;padding:7px 8px;font-size:11px}
+  body:not(.clean-view):not(.browser-fullscreen) .toolbar-title small{max-width:none}
+  body:not(.clean-view):not(.browser-fullscreen) .toolbar{gap:8px}
+  body:not(.clean-view):not(.browser-fullscreen) .brand-name{font-size:21px}
+}
+
+/* Keep the five actions in their established positions. Emphasize the next
+   likely action without hiding, moving or disabling any control. */
+body:not(.clean-view):not(.browser-fullscreen) .toolbar[data-priority="sources"] #panelsMenuBtn,
+body:not(.clean-view):not(.browser-fullscreen) .toolbar[data-priority="playback"] #playbackMenuBtn{
+  background:#17342b;
+  border-color:#39c889;
+  color:#edf3fb;
+}
+body.light-mode:not(.clean-view):not(.browser-fullscreen) .toolbar[data-priority="sources"] #panelsMenuBtn,
+body.light-mode:not(.clean-view):not(.browser-fullscreen) .toolbar[data-priority="playback"] #playbackMenuBtn{
+  background:#e7f6ee;
+  border-color:#16754e;
+  color:#17212f;
+}
+
+/* Keyboard focus on all native controls, including clean view and dialogues. */
+button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible,
+.file-button:focus-within { outline:2px solid #7dd3fc; outline-offset:2px; }
+body.light-mode button:focus-visible, body.light-mode input:focus-visible,
+body.light-mode [tabindex="0"]:focus-visible, body.light-mode .file-button:focus-within {
+  outline-color:#174e9c;
+}
+button.channel-item { font:inherit; color:var(--text); text-align:left; width:100%; min-height:44px; }
+.channel-item.channel-in-use { opacity:1; filter:none; }
+body.light-mode .channel-item .channel-status { color:#36475c; }
+body.light-mode .channel-number { color:#166543; }
+body.light-mode .replace-panel-option { background:#f7f9fb; color:var(--text); }
+body.light-mode .replace-panel-option:hover { background:#eaf8f1; }
+.dialog input[type=checkbox] { width:20px; height:20px; min-height:0; flex:none; accent-color:var(--accent); }
+#pipPicker label { min-height:44px; cursor:pointer; }
+@media (prefers-reduced-motion:reduce) {
+  .button,.icon-button,.channel-item,.toast { transition:none; }
+}
+
+/* Mobile management: keep four direct actions and one accessible settings menu.
+   Clean/F11 monitoring retains its original controls and geometry. */
+.mobile-menu-label{display:none}
+@media(max-width:850px){
+  body:not(.clean-view):not(.browser-fullscreen) .topbar{padding-block:7px;gap:6px}
+  body:not(.clean-view):not(.browser-fullscreen) #normalOptionsWrap{width:auto;margin-left:auto;flex:0 0 44px}
+  body:not(.clean-view):not(.browser-fullscreen) #optionsMenuBtn{
+    width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
+    display:inline-flex;justify-content:center;align-items:center;font-size:18px;
+  }
+  body:not(.clean-view):not(.browser-fullscreen) #optionsMenuBtn::before{margin:0}
+  body:not(.clean-view):not(.browser-fullscreen) #normalOptionsWrap #optionsMenu:not([hidden]){
+    left:auto!important;right:0!important;width:min(290px,calc(100vw - 24px))!important;
+    min-width:0!important;max-height:min(70dvh,360px);
+  }
+  body:not(.clean-view):not(.browser-fullscreen) #panelsMenu,
+  body:not(.clean-view):not(.browser-fullscreen) #playbackMenu{
+    width:min(290px,calc(100vw - 20px));max-height:min(48dvh,360px);overflow-y:auto;
+  }
+  body:not(.clean-view):not(.browser-fullscreen) #panelsMenu{left:0;right:auto}
+  body:not(.clean-view):not(.browser-fullscreen) #playbackMenu{left:auto;right:0}
+  body:not(.clean-view):not(.browser-fullscreen) .toolbar-actions{grid-auto-rows:1fr;align-items:stretch}
+  body:not(.clean-view):not(.browser-fullscreen) .toolbar-actions>.toolbar-dropdown{align-items:stretch}
+  body:not(.clean-view):not(.browser-fullscreen) .toolbar-actions>.button,
+  body:not(.clean-view):not(.browser-fullscreen) .toolbar-actions .menu-trigger{padding:8px 6px;height:100%}
+  body:not(.clean-view):not(.browser-fullscreen) .desktop-menu-label{display:none}
+  body:not(.clean-view):not(.browser-fullscreen) .mobile-menu-label{display:inline}
+  body:not(.clean-view):not(.browser-fullscreen) .empty-state{padding:20px 12px 22px}
+  body:not(.clean-view):not(.browser-fullscreen) .empty-state .empty-icon{font-size:26px}
+  body:not(.clean-view):not(.browser-fullscreen) .empty-state h2{margin:9px 0}
+  body:not(.clean-view):not(.browser-fullscreen) .empty-state p{margin:0 0 14px}
+  body:is(.clean-view,.browser-fullscreen) #normalOptionsWrap{display:none!important}
+}
