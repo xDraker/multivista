@@ -444,3 +444,17 @@ body:not(.clean-view):not(.browser-fullscreen) button:focus-visible,body:not(.cl
   body:not(.clean-view):not(.browser-fullscreen) .toolbar-actions{gap:7px}
   body:not(.clean-view):not(.browser-fullscreen) .toolbar-actions>.button,body:not(.clean-view):not(.browser-fullscreen) .toolbar-actions .menu-trigger{padding-inline:9px}
 }
+
+/* Approved compact management header. Do not alter clean/F11 monitoring geometry. */
+body:not(.clean-view):not(.browser-fullscreen) .brand{letter-spacing:0}
+body:not(.clean-view):not(.browser-fullscreen) .brand-name{font-size:19px;font-weight:800;letter-spacing:.2px;margin:0;line-height:1.15}
+body:not(.clean-view):not(.browser-fullscreen) .brand small{letter-spacing:0;font-size:12px;margin-top:2px}
+body:not(.clean-view):not(.browser-fullscreen) .toolbar-title small{margin-top:0;max-width:270px;line-height:1.35}
+body:not(.clean-view):not(.browser-fullscreen) .top-actions>.count{display:inline-flex;align-items:center;color:var(--text);font-size:12px;letter-spacing:0;margin-right:8px;white-space:nowrap;font-variant-numeric:tabular-nums;border:1px solid var(--line);padding:7px 9px;border-radius:6px}
+@media(max-width:850px){
+  body:not(.clean-view):not(.browser-fullscreen) .top-actions{width:100%;justify-content:flex-end}
+  body:not(.clean-view):not(.browser-fullscreen) .top-actions>.count{margin-right:auto;padding:7px 8px;font-size:11px}
+  body:not(.clean-view):not(.browser-fullscreen) .toolbar-title small{max-width:none}
+  body:not(.clean-view):not(.browser-fullscreen) .toolbar{gap:8px}
+  body:not(.clean-view):not(.browser-fullscreen) .brand-name{font-size:18px}
+}

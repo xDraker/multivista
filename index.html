@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/multivista-favicon.svg">
   <link rel="shortcut icon" href="assets/multivista-favicon.svg">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/styles.css?v=20261225-ui-legibility">
+  <link rel="stylesheet" href="css/styles.css?v=20261226-header">
   <link rel="stylesheet" href="css/icons.css?v=1">
   <style>
   body.clock-hidden .shoa-clock{display:none!important}
@@ -128,10 +128,10 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
 </style><link rel="stylesheet" href="css/cof-panel.css?v=4"></head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark"><img src="assets/multivista-icon.svg" alt="" width="34" height="34" style="width:100%;height:100%;display:block"></span><span>MULTIVISTA <span class="brand-by">by xDraker</span> | Osvaldo C.<small>LIVE STREAM MONITOR</small></span></div>
+    <div class="brand"><span class="brand-mark"><img src="assets/multivista-icon.svg" alt="" width="34" height="34" style="width:100%;height:100%;display:block"></span><div class="brand-copy"><h1 class="brand-name">Multivista</h1><small>by xDraker | Osvaldo C.</small></div></div>
     <div class="top-actions">
       <div id="f11OptionsWrap"><button id="f11OptionsBtn" class="button secondary" type="button" aria-expanded="false" aria-controls="f11Options" data-icon="settings">Opciones</button><div id="f11Options" class="toolbar-menu" hidden><button type="button" class="button secondary cof-scale-option">Escala COF: 200 %</button><button type="button" class="button secondary cof-pip-option" data-icon="pip">PiP Modo COF</button><button id="f11ReloadBtn" class="button secondary" type="button" data-icon="reload">Recargar Multivista</button><button id="f11ForceReloadBtn" class="button secondary" type="button" data-icon="force-reload">Recarga forzada</button><button id="f11ClockBtn" class="button secondary" type="button" data-icon="clock">Reloj SHOA</button><button id="f11ClockBackground" class="button secondary" type="button">Fondo SHOA: Transparente</button><button id="f11CofBtn" class="button secondary" type="button" data-icon="grid">Modo COF</button><button id="f11CofPresentation" class="button secondary" type="button">COF: Separado</button><button id="f11CofSlot" class="button secondary" type="button">Posición COF: 6</button><button id="f11CofOpacity" class="button secondary" type="button">Fondo COF: Sólido</button><button id="f11EditBtn" class="button secondary" type="button" aria-pressed="false" data-icon="move">Editar posición y tamaño</button><button id="f11ResetBtn" class="button secondary" type="button" data-icon="reload">Restablecer posiciones y tamaños</button></div></div><button id="f11DoneBtn" class="button secondary" type="button" data-icon="check">Terminar edición</button>
-      <span id="streamCount" class="count">0 / 6 PANELES</span>
+      <span id="streamCount" class="count" aria-live="polite" aria-atomic="true">0/6 paneles</span>
       <button id="fullscreenBtn" class="button secondary" title="Pantalla completa" aria-label="Pantalla completa" data-icon-only data-icon="fullscreen"></button>
       <button id="pipBtn" class="button secondary" type="button" title="Picture-in-Picture Multivista" aria-label="Picture-in-Picture Multivista" data-icon-only data-icon="pip"></button>
       <button id="reloadPageBtn" class="button secondary" type="button" title="Recargar Multivista" aria-label="Recargar Multivista" data-icon-only data-icon="reload"></button>
@@ -142,7 +142,7 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
   <div id="shoaClock" class="shoa-clock" aria-live="off"><div id="shoaClockTime" class="shoa-clock-time">--:--:--</div><div id="shoaClockDate" class="shoa-clock-date">CARGANDO FECHA</div><div id="shoaClockStatus" class="shoa-clock-status">CONECTANDO CON SHOA</div></div>
   <main>
     <section class="toolbar">
-      <div class="toolbar-title"><span class="live-dot"></span><div><strong>Centro de Monitoreo Multimedia</strong><small>YouTube • Twitch • Kick • M3U • HLS • Captura Pantalla</small></div></div>
+      <div class="toolbar-title"><div><small>YouTube · Twitch · Kick · M3U · HLS · Captura de pantalla</small></div></div>
       <div class="toolbar-actions">
         <div class="toolbar-dropdown">
           <button id="panelsMenuBtn" class="button secondary menu-trigger" aria-expanded="false" aria-controls="panelsMenu" data-icon="grid">Fuentes y paneles</button>
@@ -280,7 +280,7 @@ section[data-unit]:has(> .cof-unit > .cof-count.cof-imminent) .cof-next-first{an
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
-  <script src="js/app.js?v=20261225-icons01"></script>
+  <script src="js/app.js?v=20261226-header"></script>
   <script src="js/f11-layout.js?v=2"></script>
 <script>
 (() => {

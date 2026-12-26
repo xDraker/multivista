@@ -7,8 +7,8 @@ Referencia: [auditoría 25/12/2026](ui-ux-2026-12-25.md), 10 hallazgos aportados
 | Etapa | Rama y PR | Hallazgos | Alcance y criterio | Estado |
 |---|---|---|---|---|
 | 1. Legibilidad | fix/ui-legibility-touch, #19 | M01–M03, M11–M12; parte de M10 | Tipografía, pie ≥4,5:1, objetivos táctiles 44 px, CTA visible, controles sin recorte | Fusionado, CI/producción verificados |
-| 2. Iconografía | fix/ui-svg-icons | M04 | SVG propios locales con trazos coherentes; PiP, captura y cámaras inequívocos; etiquetas accesibles, estados y menús conservados | En pruebas |
-| 3. Cabecera y contador | refactor/ui-monitor-header | M05, M06, M10 | Consolidar título/atribución y restituir contador 0/6 en móvil; conservar marca, plataformas y accesos de monitoreo; prototipo antes del cambio | Pendiente |
+| 2. Iconografía | fix/ui-svg-icons, #20 | M04 | SVG propios locales con trazos coherentes; PiP, captura y cámaras inequívocos; etiquetas accesibles, estados y menús conservados | Fusionado, CI/producción verificados |
+| 3. Cabecera y contador | refactor/ui-monitor-header | M05, M06, M10 | Consolidar título/atribución y restituir contador 0/6 en móvil; conservar marca, plataformas y accesos de monitoreo; prototipo aprobado por el propietario | En pruebas |
 | 4. Menús y microcopy | refactor/ui-menu-priority | M07, M08 | Fuentes primero al estar vacía; reproducción y gestión al estar en operación; no ocultar opciones; redacción breve en español de Chile | Pendiente |
 | 5. Accesibilidad y resiliencia visual | fix/ui-accessibility-monitor | Revisión transversal | Foco, teclado, diálogo y contraste de estados, control táctil; ajustes claros/oscuros y vídeo sin deformar; preservar soluciones #19 y etapa 2 | Pendiente |
 | 6. Auditoría integral final | test/ui-regression-monitor | M01–M12 | Comparar Impeccable 4.13.20, Web AI Slop y No AI Slop; matriz 7+ anchos, 0–6 paneles, estados, temas, navegadores y validación de señales reales y F11/PiP | Pendiente |
@@ -28,3 +28,9 @@ Etapa 1: 56 combinaciones Chromium, 7 unitarias y pruebas COF/F11/PiP. CI #19 51
 Etapa 2: SVG locales con máscaras CSS y color actual, sin dependencias, texto visible conservado y aria-label en controles sin texto. Actualizaciones de icono en estados de audio, ajuste, tema, reloj, fullscreen, edición y PiP; los cheurones se derivan de aria-expanded. No se altera el algoritmo ni el orden de las acciones.
 
 Validación local etapa 2: los 56 casos de legibilidad se repitieron sin desbordamientos; `tests/ui-icons.cjs` verifica máscaras SVG válidas para 11 acciones, nombres accesibles de controles sin texto, cheurones, tema, silenciar/activar audio, ajuste del panel, quitar panel y acceso a menú F11. Las 7 unitarias COF, layout (7 resoluciones + franjas/clima) y PiP de Chromium sintético también aprobaron. CI pendiente; las APIs de vídeo y permisos siguen sujetos a la validación física.
+
+Etapa 2: #20 fusionado y publicado (20c1faa741867a7b7e7d16ed786de3b5dd42d1d5), CI previo 51883270909 y posterior 51884858456 aprobado; 7 archivos coinciden con producción.
+
+Etapa 3: prototipo aprobado 25/12/2026 23:57 (Santiago), logo e identificación del autor conservados, subtítulo inglés y título redundante retirados, plataformas visibles, contador 0/6 junto a los controles 44 px. Un solo encabezado principal, contador aria-live. Se mantiene oculto en vista limpia/F11. No se cambia la capacidad ni el almacenamiento.
+
+Validación etapa 3: nueva prueba de cabecera en 7 anchos (320–1920), contador tras agregar los 6 paneles, rechazo del séptimo, recarga con persistencia, quitar uno, cerrar todos, cambio de tema y ocultación/retorno al entrar/salir F11. Aprobadas las 56 combinaciones visuales, 7 unitarias, regresión SVG, F11/COF y PiP sintético. Impeccable 4.13.20 en Chromium CDP: 2 detecciones y 0 avisos → 1 detección (Inter) y 1 aviso (jerarquía tipográfica plana), tanto 1280 como 390. El aviso corresponde a una reducción deliberada de encabezados redundantes en una herramienta operativa; no se añaden títulos decorativos para eliminarlo. No se ha certificado navegador/dispositivo físico ni transmisión real; CI pendiente.
