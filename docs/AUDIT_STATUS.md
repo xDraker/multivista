@@ -119,3 +119,20 @@ Los 33 criterios históricos se mantienen. **Autom.**: criterio cubierto en la s
 4. Evaluar #21 y #4 como mejoras independientes, y rendimiento sostenido solo con entorno autorizado.
 
 En esta revisión se verificaron correspondencia de referencias, estados de GitHub y Render, cobertura de las suites existentes y los 40 identificadores/33 criterios. El diff de #6 queda limitado a seis documentos. El workflow actual filtra cambios por rutas de código/pruebas, por lo que no se espera que se ejecute para docs exclusivamente; no declarar una nueva ejecución. La evidencia de aplicación corresponde al SHA exacto de main indicado. No se realizaron pruebas invasivas, ni despliegues, ni cambios de configuración.
+
+## 26/12 — Contratos HTTP de servicios (etapa técnica 02)
+
+Base: `0d9782d0b14a0defab0918a986d23d7b076c651d`, posterior al #28. La candidata #16 sigue separada y espera validación física. Esta etapa modifica únicamente las pruebas y el workflow de CI.
+
+`node --test tests/service-contracts.cjs` ejecuta 14 casos sobre los tres entrypoints reales con HTTP de loopback y respuestas sintéticas de NTP, DMC, YouTube y Ledrium. No utiliza credenciales de producción, llamadas a proveedores ni nuevas dependencias.
+
+| Servicio | Contrato probado |
+|---|---|
+| SHOA | Salud, métodos, reloj sincronizado simulado y error de sincronización |
+| DMC | Falta de credenciales, EMA/SACLIM, concurrencia de consultas y proveedor indisponible |
+| YouTube | Salud, cámara desconocida, ausencia de credenciales, verificación y caché, error de origen |
+| WHEP/IPTV | Salud, preflight, método/cámara, señalización sintética, error de origen y validación básica de entrada |
+
+Resultado local: 14/14 con Node 24; los tres archivos de servicio coinciden byte a byte con main. CI incorpora la suite con Node 22 y activa el workflow también ante cambios en `whep-proxy/**` y `youtube-live-test/**`. Permanecen todos los trabajos de regresión frontend.
+
+Intervención 02 pasa a cobertura parcial ampliada. Los criterios T05, T06, T21–T24 y T27 cuentan con contratos adicionales, sin acreditar reproducción física, disponibilidad en producción, validación integral de destinos ni seguridad completa. Quedan por revisar cuotas, timeouts, límites, dependencias y política de proveedores en etapas separadas. No se modifican servicios productivos ni el modo COF autónomo.
