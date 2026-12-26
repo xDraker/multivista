@@ -10,8 +10,8 @@ Referencia: [auditoría 25/12/2026](ui-ux-2026-12-25.md), 10 hallazgos aportados
 | 2. Iconografía | fix/ui-svg-icons, #20 | M04 | SVG propios locales con trazos coherentes; PiP, captura y cámaras inequívocos; etiquetas accesibles, estados y menús conservados | Fusionado, CI/producción verificados |
 | 3. Cabecera y contador | refactor/ui-monitor-header, #22 | M05, M06, M10 | Consolidar título/atribución y restituir contador 0/6 en móvil; conservar marca, plataformas y accesos de monitoreo; prototipo aprobado por el propietario | Fusionado, CI/producción verificados |
 | 4. Menús y microcopy | refactor/ui-menu-priority, #23 | M07, M08 | Fuentes primero al estar vacía; reproducción y gestión al estar en operación; no ocultar opciones; redacción breve en español de Chile | Fusionado, CI/producción verificados |
-| 5. Accesibilidad y resiliencia visual | fix/ui-accessibility-monitor | Revisión transversal | Foco, teclado, diálogo y contraste de estados, control táctil; ajustes claros/oscuros y vídeo sin deformar; preservar soluciones #19 y etapa 2 | Fusionado, CI y producción verificados |
-| 6. Auditoría integral final | test/ui-regression-monitor | M01–M12 | Comparar Impeccable 4.13.20, Web AI Slop y No AI Slop; matriz 7+ anchos, 0–6 paneles, estados, temas, navegadores y validación de señales reales y F11/PiP | En pruebas |
+| 5. Accesibilidad y resiliencia visual | fix/ui-accessibility-monitor, #24 | Revisión transversal | Foco, teclado, diálogo y contraste de estados, control táctil; ajustes claros/oscuros y vídeo sin deformar; preservar soluciones #19 y etapa 2 | Fusionado, CI y producción verificados |
+| 6. Auditoría integral final | test/ui-regression-monitor, #25 | M01–M12 | Comparar Impeccable 4.13.20, Web AI Slop y No AI Slop; matriz 7+ anchos, 0–6 paneles, estados, temas, navegadores y validación de señales reales y F11/PiP | CI aprobado; validación física pendiente |
 
 M09 (Inter) se mantiene por rendimiento y lectura de monitoreo; no es un fallo funcional. No se persigue cero detecciones si afectan la función. PR #4 (mando remoto), #6 (auditoría técnica anterior) y #16 (candidata 1.2.0) permanecen independientes. Revisar el PR #6 para integrar hallazgos técnicos sin duplicación y el #16 solo con pruebas físicas, sin aprobar automáticamente su release. No cambiar Render, ModoCOF autónomo ni las fuentes originales de multimedia.
 
@@ -54,3 +54,4 @@ Validación: nueva prueba Chromium con axe-core 4.11.1 solo como dependencia de 
 Etapa 5: #24 fusionado (3f47eda12481d6cffceb96dd90b954bf640d618b), CI previo 51918274736, CI posterior 51918930041 y Pages 51918928748 aprobados. Siete archivos publicados verificados; se repitió la suite de accesibilidad.
 
 Etapa 6: [informe final](ui-ux-final.md). Matriz ampliada a todos los conteos 0–6 y tres motores con CI; Impeccable 4.13.20 repetido en la base y versión publicada. Sin cambios de aplicación ni release.
+CI #25 51919704985 aprobado en los cuatro jobs. 294 combinaciones de viewport/cantidad/tema en Chromium, Firefox y WebKit, y contratos en ambos temas por motor. Validación física todavía pendiente; no bloquea el PR de pruebas y documentación.
