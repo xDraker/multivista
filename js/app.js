@@ -347,12 +347,46 @@ function attachCaptureStream(s,wrap,state,card,stream){
  video.addEventListener('volumechange',()=>{const muted=video.muted;if(s.muted!==muted){s.muted=muted;save();updateMuteButton(s,card)}});
  setPanelStatus(state,'● CAPTURANDO VENTANA / PANTALLA','live');
 }
-async function addCapturePanel(){
+// Prueba voluntaria. La señal permanece en el reproductor oficial de TVN.
+if(new URLSearchParams(location.search).get('tvn')==='1'){
+ const group=document.createElement('fieldset');
+ group.style.cssText='min-width:0;border:1px solid currentColor;border-radius:8px;padding:12px';
+ const title=document.createElement('legend');
+ title.textContent='TVN Chile · Prueba';
+ const link=document.createElement('a');
+ link.href='https://www.tvn.cl/en-vivo';
+ link.target='_blank';
+ link.rel='noopener noreferrer';
+ link.className='button secondary';
+ link.textContent='Abrir TVN en otra pestaña ↗';
+ const hint=document.createElement('p');
+ hint.style.cssText='font-size:14px;line-height:1.45;margin:10px 0';
+ group.append(title,link,hint);
+ if(navigator.mediaDevices?.getDisplayMedia){
+  hint.textContent='Inicia la señal en TVN y vuelve aquí. Comparte solo la pestaña de TVN. Si quieres escucharla en el panel, incluye el audio de la pestaña.';
+  const share=document.createElement('button');
+  share.type='button';
+  share.className='button primary';
+  share.textContent='Elegir pestaña de TVN';
+  share.onclick=()=>{dialog.close();addCapturePanel(true)};
+  group.append(share);
+ }else{
+  hint.textContent='Este navegador no admite compartir pestañas. Puedes ver TVN en su sitio oficial.';
+ }
+ form.querySelector('.dialog-actions').before(group);
+}
+
+async function addCapturePanel(tvn=false){
  if(streams.length>=6){toast('Máximo de 6 paneles. Libera uno antes de capturar.');return;}
  if(!navigator.mediaDevices?.getDisplayMedia){toast('La captura requiere Chrome o Edge y una conexión HTTPS');return;}
  try{
-  const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
-  const item={id:id(),name:'Captura de pantalla',url:'https://multivista.local/capture',capture:true,size:'medium',tall:false,muted:false};
+  const stream=await navigator.mediaDevices.getDisplayMedia(tvn?{video:{displaySurface:'browser'},audio:true,selfBrowserSurface:'exclude',monitorTypeSurfaces:'exclude'}:{video:true,audio:true});
+  const surface=stream.getVideoTracks()[0]?.getSettings?.().displaySurface;
+  if(tvn&&((surface&&surface!=='browser')||streams.length>=6)){
+   stream.getTracks().forEach(track=>track.stop());
+   toast(streams.length>=6?'Máximo de 6 paneles':'Selecciona solo la pestaña de TVN');return;
+  }
+  const item={id:id(),name:tvn?'TVN Chile':'Captura de pantalla',url:'https://multivista.local/capture',capture:true,size:'medium',tall:false,muted:false};
   streams.push(item);save();render();
   const card=dashboard.querySelector('[data-id="'+item.id+'"]'),wrap=card?.querySelector('.player-wrap');
   if(card&&wrap)attachCaptureStream(item,wrap,card.querySelector('.panel-state'),card,stream);
@@ -768,7 +802,7 @@ document.querySelector('#refreshChannelsBtn').onclick=()=>showRemoteChannels(act
 
 
 document.querySelector('#addBtn').onclick=toggleDialog;
-document.querySelector('#captureScreenBtn').onclick=addCapturePanel;
+document.querySelector('#captureScreenBtn').onclick=()=>addCapturePanel();
 document.querySelector('#playAllBtn').onclick=()=>{let started=0;for(const s of streams){const card=dashboard.querySelector('[data-id=\"'+s.id+'\"]'),wrap=card?.querySelector('.player-wrap');if(card&&wrap){startPlayer(s,wrap,card);started++}}toast(started?'Iniciando '+started+' transmisiones':'No hay paneles para reproducir')};
 document.querySelector('#closeAllBtn').onclick=()=>{if(!streams.length){toast('No hay paneles abiertos');return}for(const s of streams)destroyPlayer(s.id);streams=[];save();render();toast('Todos los paneles cerrados')};
 document.querySelector('#stopAllBtn').onclick=()=>{if(!streams.length){toast('No hay paneles para detener');return}for(const s of streams){destroyPlayer(s.id);const card=dashboard.querySelector('[data-id="'+s.id+'"]'),wrap=card?.querySelector('.player-wrap');if(wrap){wrap.replaceChildren();const placeholder=document.createElement('div');placeholder.className='placeholder';placeholder.innerHTML='<b data-icon="play" data-icon-only aria-hidden="true"></b>Reproducción detenida';const play=document.createElement('button');play.className='button primary';play.dataset.icon='play';play.textContent='Reproducir';play.onclick=()=>startPlayer(s,wrap,card);placeholder.append(document.createElement('br'),play);wrap.append(placeholder)}const state=card?.querySelector('.panel-state');if(state)setPanelStatus(state,'● DETENIDO','disconnected')}toast('Todas las transmisiones detenidas')};document.querySelector('#emptyAddBtn').onclick=toggleDialog;document.querySelector('#closeDialog').onclick=()=>{if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')};document.querySelector('#cancelDialog').onclick=()=>{if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')};
