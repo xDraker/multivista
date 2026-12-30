@@ -43,12 +43,12 @@ function watchLive(s,entry){
  if(!entry.liveId&&!entry.waitOnly)poll();else schedule(entry.liveId?LIVE_DAILY:LIVE_RETRY);
 }
 function socialSource(url){try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))return null;const h=u.hostname.toLowerCase();const kind=['twitch.tv','www.twitch.tv','m.twitch.tv'].includes(h)?'twitch':['kick.com','www.kick.com'].includes(h)?'kick':null;const channel=u.pathname.match(/^\/([a-z0-9_][a-z0-9_-]*)\/?$/i)?.[1];if(kind&&channel&&!['directory','videos','settings','search','browse','following','categories','subscriptions','login','signup','about','downloads'].includes(channel.toLowerCase()))return {kind,channel};}catch{}return null}
-function classify(url){const social=socialSource(url);if(social)return social.kind;if(liveHandle(url)||youtubeId(url))return'youtube';if(/\/api\/stream\/whep\/[a-z0-9_-]+(?:\?|$)/i.test(url))return'whep';if(/\.m3u8?(?:$|[?#])/i.test(url))return'hls';if(/\.ts(?:$|[?#])/i.test(url))return'mpegts';return'video'}
-function save(){localStorage.setItem(STORE,JSON.stringify(streams.map(({id,name,url,size,tall,muted,capture,crop})=>({id,name,url,size,tall,muted,capture:Boolean(capture),crop}))));}
+function classify(url,sourceType){if(sourceType==='hls')return 'hls';const social=socialSource(url);if(social)return social.kind;if(liveHandle(url)||youtubeId(url))return'youtube';if(/\/api\/stream\/whep\/[a-z0-9_-]+(?:\?|$)/i.test(url))return'whep';if(/\.m3u8?(?:$|[?#])/i.test(url))return'hls';if(/\.ts(?:$|[?#])/i.test(url))return'mpegts';return'video'}
+function save(){localStorage.setItem(STORE,JSON.stringify(streams.map(({id,name,url,size,tall,muted,capture,crop,sourceType})=>({id,name,url,size,tall,muted,capture:Boolean(capture),crop,sourceType:sourceType==='hls'?'hls':undefined}))));}
 function load(){try{streams=JSON.parse(localStorage.getItem(STORE)||'[]').slice(0,6)}catch{streams=[]}streams.forEach(migrateLive);save();render()}
-function addStream(name,url){if(streams.length>=6){toast('Máximo de 6 paneles');return}if(!url||!/^https?:\/\//i.test(url)){toast('Introduce una URL válida (http o https)');return}streams.push({id:id(),name:name.trim()||'Transmisión '+(streams.length+1),url,size:'medium',tall:false,muted:true});save();render();const added=streams[streams.length-1];if(socialSource(added.url)){const card=dashboard.querySelector('[data-id="'+added.id+'"]');if(card)startPlayer(added,card.querySelector('.player-wrap'),card)}toast('Panel agregado')}
+function addStream(name,url,sourceType){if(streams.length>=6){toast('Máximo de 6 paneles');return}if(!url||!/^https?:\/\//i.test(url)){toast('Introduce una URL válida (http o https)');return}streams.push({id:id(),name:name.trim()||'Transmisión '+(streams.length+1),url,size:'medium',tall:false,muted:true,sourceType:sourceType==='hls'?'hls':undefined});save();render();const added=streams[streams.length-1];if(socialSource(added.url)){const card=dashboard.querySelector('[data-id="'+added.id+'"]');if(card)startPlayer(added,card.querySelector('.player-wrap'),card)}toast('Panel agregado')}
 function removeStream(pid){const focused=dashboard.querySelector('[data-id="'+pid+'"]')?.contains(document.activeElement);destroyPlayer(pid);const card=dashboard.querySelector('[data-id="'+pid+'"]');card?.querySelector('.player-wrap')?.replaceChildren();streams=streams.filter(s=>s.id!==pid);save();render();if(focused)focusAvailable(dashboard.querySelector('.panel-tools button'),document.querySelector('#emptyAddBtn'),document.querySelector('#panelsMenuBtn'));toast('Panel cerrado y transmisión detenida')}
-function replaceStream(pid,channel){const current=streams.find(s=>s.id===pid);if(!current)return false;const entry=players.get(pid);if(entry?.backgroundSlot)entry.backgroundSlot.remove();destroyPlayer(pid);current.name=channel.name;current.url=channel.url;current.muted=true;delete current.capture;delete current.crop;invalidateCard(pid);save();render();const card=dashboard.querySelector('[data-id="'+pid+'"]'),wrap=card?.querySelector('.player-wrap');if(card&&wrap)startPlayer(current,wrap,card);return true}
+function replaceStream(pid,channel){const current=streams.find(s=>s.id===pid);if(!current)return false;const entry=players.get(pid);if(entry?.backgroundSlot)entry.backgroundSlot.remove();destroyPlayer(pid);current.name=channel.name;current.url=channel.url;current.muted=true;delete current.capture;delete current.crop;current.sourceType=channel.sourceType==='hls'?'hls':undefined;invalidateCard(pid);save();render();const card=dashboard.querySelector('[data-id="'+pid+'"]'),wrap=card?.querySelector('.player-wrap');if(card&&wrap)startPlayer(current,wrap,card);return true}
 function askPanelToReplace(channel,onSuccess){let picker=document.querySelector('#replacePanelDialog');if(!picker){picker=document.createElement('dialog');picker.id='replacePanelDialog';picker.className='dialog replace-dialog';picker.setAttribute('aria-labelledby','replacePanelTitle');picker.innerHTML='<div class="dialog-head"><div><h2 id="replacePanelTitle">Reemplazar un panel</h2><p>Ya tienes 6 paneles ocupados. ¿Cuál deseas reemplazar por este canal?</p></div><button type="button" class="icon-button" data-close aria-label="Cerrar" data-icon="close" data-icon-only></button></div><div class="replace-panel-list"></div><div class="dialog-actions"><button type="button" class="button secondary" data-close>Cancelar</button></div>';picker.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>picker.close()));document.body.append(picker)}const list=picker.querySelector('.replace-panel-list');list.innerHTML='';streams.forEach((stream,index)=>{const button=document.createElement('button');button.type='button';button.className='replace-panel-option';const name=document.createElement('strong');name.textContent='Panel '+(index+1)+': '+stream.name;const source=document.createElement('small');source.textContent=stream.url;button.append(name,source);button.addEventListener('click',()=>{if(replaceStream(stream.id,channel)){picker.close();if(onSuccess)onSuccess();toast('Panel '+(index+1)+' reemplazado por '+channel.name)}});list.append(button)});manageDialogFocus(picker);if(typeof picker.showModal==='function')picker.showModal();else picker.setAttribute('open','')}
 function destroyPlayer(pid){
  const p=players.get(pid);if(!p)return;
@@ -71,12 +71,12 @@ function invalidateCard(pid){const card=dashboard.querySelector('[data-id="'+pid
 // browsing context and rebuilding the card leaves old status callbacks detached.
 function render(){const cards=new Map(Array.from(dashboard.querySelectorAll(':scope > .panel[data-id]'),card=>[card.dataset.id,card]));
 const ids=new Set(streams.map(s=>s.id));for(const [pid,card] of cards)if(!ids.has(pid))card.remove();
-const n=streams.length,cols=n>=5?3:n>=3?2:n||1,rows=Math.max(1,Math.ceil(n/cols));dashboard.className='dashboard panels-'+n;dashboard.style.height=n?'calc(100vh - 235px)':'auto';dashboard.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';dashboard.style.gridTemplateRows=n?'repeat('+rows+',minmax(0,1fr))':'none';countEl.textContent=streams.length+'/6 paneles';document.querySelector('.toolbar').dataset.priority=n?'playback':'sources';emptyState.hidden=streams.length>0;for(const s of streams){const previous=cards.get(s.id),signature=JSON.stringify([s.name,s.url,Boolean(s.capture)]);if(previous&&!previous.dataset.rebuild&&cardSources.get(previous)===signature){previous.draggable=editMode;continue}if(previous)destroyPlayer(s.id);const card=document.createElement('article');cardSources.set(card,signature);card.className='panel '+(s.fit==='fill'?'fit-fill ':s.fit==='contain'?'fit-contain ':'')+(s.size==='small'?'small':s.size==='wide'?'wide':s.size==='full'?'full':'')+(s.tall?' tall':'');card.dataset.id=s.id;card.draggable=editMode;
+const n=streams.length,cols=n>=5?3:n>=3?2:n||1,rows=Math.max(1,Math.ceil(n/cols));dashboard.className='dashboard panels-'+n;dashboard.style.height=n?'calc(100vh - 235px)':'auto';dashboard.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';dashboard.style.gridTemplateRows=n?'repeat('+rows+',minmax(0,1fr))':'none';countEl.textContent=streams.length+'/6 paneles';document.querySelector('.toolbar').dataset.priority=n?'playback':'sources';emptyState.hidden=streams.length>0;for(const s of streams){const previous=cards.get(s.id),signature=JSON.stringify([s.name,s.url,Boolean(s.capture),s.sourceType]);if(previous&&!previous.dataset.rebuild&&cardSources.get(previous)===signature){previous.draggable=editMode;continue}if(previous)destroyPlayer(s.id);const card=document.createElement('article');cardSources.set(card,signature);card.className='panel '+(s.fit==='fill'?'fit-fill ':s.fit==='contain'?'fit-contain ':'')+(s.size==='small'?'small':s.size==='wide'?'wide':s.size==='full'?'full':'')+(s.tall?' tall':'');card.dataset.id=s.id;card.draggable=editMode;
 const head=document.createElement('div');head.className='panel-head';head.innerHTML='<span class="panel-name"></span><span class="panel-state">● LISTO</span><div class="panel-tools"></div>';head.querySelector('.panel-name').textContent=s.name;
 const tools=head.querySelector('.panel-tools');const addTool=(icon,title,fn)=>{const b=document.createElement('button');b.className='icon-button';b.dataset.icon=icon;b.setAttribute('data-icon-only','');b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;tools.append(b)};
 addTool('reload','Recargar transmisión',()=>{startPlayer(s,wrap,card);toast('Recargando '+s.name)});addTool(s.muted?'mute':'audio',s.muted?'Activar audio':'Silenciar audio',()=>toggleMute(s));addTool(s.fit==='fill'?'fill':'contain',s.fit==='fill'?'Ajuste individual: Llenar sin deformar':'Ajuste individual: Proporcional',e=>togglePanelFit(s,card,e.currentTarget));if(s.capture)addTool('crop','Recortar área de captura',()=>openCaptureCrop(s));addTool('pip','Picture-in-Picture',()=>panelPip(s));addTool('fullscreen','Maximizar panel',()=>maximize(card));addTool('close','Quitar panel',()=>removeStream(s.id));
 const wrap=document.createElement('div');wrap.className='player-wrap';wrap.id='player-'+s.id;const placeholder=document.createElement('div');placeholder.className='placeholder';placeholder.innerHTML='<b data-icon="play" data-icon-only aria-hidden="true"></b>Presiona reproducir para iniciar';const play=document.createElement('button');play.className='button primary';play.dataset.icon='play';play.textContent='Reproducir';play.onclick=()=>startPlayer(s,wrap,card);placeholder.append(document.createElement('br'),play);wrap.append(placeholder);
-const foot=document.createElement('div');foot.className='panel-foot';const type=s.capture?'CAPTURA':classify(s.url).toUpperCase();const urlText=document.createElement('span');urlText.textContent=s.capture?'VENTANA / PANTALLA':type+' · '+(new URL(s.url).hostname);const change=document.createElement('button');change.textContent='Cambiar fuente';change.onclick=()=>changeSource(s);foot.append(urlText,change);card.append(head,wrap,foot);if(previous)previous.replaceWith(card);else dashboard.append(card);
+const foot=document.createElement('div');foot.className='panel-foot';const type=s.capture?'CAPTURA':classify(s.url,s.sourceType).toUpperCase();const urlText=document.createElement('span');urlText.textContent=s.capture?'VENTANA / PANTALLA':type+' · '+(new URL(s.url).hostname);const change=document.createElement('button');change.textContent='Cambiar fuente';change.onclick=()=>changeSource(s);foot.append(urlText,change);card.append(head,wrap,foot);if(previous)previous.replaceWith(card);else dashboard.append(card);
 card.addEventListener('dragstart',e=>{if(!editMode){e.preventDefault();return}card.classList.add('dragging');e.dataTransfer.setData('text/plain',s.id)});card.addEventListener('dragend',()=>card.classList.remove('dragging'));card.addEventListener('dragover',e=>{if(editMode)e.preventDefault()});card.addEventListener('drop',e=>{if(!editMode)return;e.preventDefault();const from=e.dataTransfer.getData('text/plain'),to=s.id;const a=streams.findIndex(x=>x.id===from),b=streams.findIndex(x=>x.id===to);if(a<0||b<0)return;const [m]=streams.splice(a,1);streams.splice(b,0,m);const dragged=dashboard.querySelector('[data-id="'+from+'"]');const target=dashboard.querySelector('[data-id="'+to+'"]');if(dragged&&target){const rect=target.getBoundingClientRect();if(e.clientY>rect.top+rect.height/2)target.after(dragged);else target.before(dragged)}save()});
 }document.querySelector('#editBtn').dataset.icon=editMode?'check':'move';document.querySelector('#editBtn').textContent=editMode?'Terminar edición':'Editar diseño';document.body.classList.toggle('edit-mode',editMode)}
 function togglePanelFit(s,card,button){if(s.capture&&s.crop){toast('El recorte conserva su proporción. Restablécelo para cambiar el ajuste.');return;}s.fit=s.fit==='fill'?'contain':'fill';card.classList.toggle('fit-fill',s.fit==='fill');card.classList.toggle('fit-contain',s.fit==='contain');button.dataset.icon=s.fit==='fill'?'fill':'contain';button.title=s.fit==='fill'?'Ajuste individual: Llenar sin deformar':'Ajuste individual: Proporcional';button.setAttribute('aria-label',button.title);save();toast(s.fit==='fill'?'Panel ajustado para llenar sin deformar':'Panel ajustado a proporción original')}
@@ -98,7 +98,7 @@ async function openVideoPip(video){
  if(video.webkitSetPresentationMode&&video.webkitSupportsPresentationMode?.('picture-in-picture')){video.webkitSetPresentationMode('picture-in-picture');return;}
  throw new Error('PiP no disponible para este vídeo');
 }
-function externalPip(s){return !s.capture&&['twitch','kick','youtube'].includes(classify(s.url))}
+function externalPip(s){return !s.capture&&['twitch','kick','youtube'].includes(classify(s.url,s.sourceType))}
 function permitExternalPip(frame){if(!frame)return;const allow=frame.getAttribute('allow')||'';if(!allow.split(';').some(x=>x.trim().split(/\s+/)[0]==='picture-in-picture'))frame.setAttribute('allow',allow+(allow?'; ':'')+'picture-in-picture')}
 async function panelPip(s){
  const video=players.get(s.id)?.video;
@@ -107,7 +107,7 @@ async function panelPip(s){
   if(!externalPip(s)||!frame){toast('Inicia la transmisión antes de abrir PiP');return;}
   permitExternalPip(frame);frame.allowFullscreen=true;
   card.scrollIntoView({behavior:'smooth',block:'center'});
-  const platform=classify(s.url).toUpperCase();
+  const platform=classify(s.url,s.sourceType).toUpperCase();
   const instruction='En '+platform+', toca ⛶ dentro del vídeo y luego el botón PiP de iOS.';
   // An iframe fullscreen request is not the same as native video fullscreen.
   // On iOS, leave the native player gesture to the user.
@@ -211,7 +211,7 @@ async function startCompositePip(selected){
 }
 
 function maximize(card){const was=card.classList.contains('full');card.classList.toggle('full',!was);card.classList.toggle('maximized',!was);if(!was)card.scrollIntoView({behavior:'smooth',block:'center'});else card.classList.remove('maximized')}
-function changeSource(s){const next=prompt('Pega la nueva URL de YouTube, Twitch, Kick o M3U8:',s.url);if(!next)return;if(!/^https?:\/\//i.test(next)){toast('URL no válida');return}destroyPlayer(s.id);s.url=next.trim();delete s.capture;delete s.crop;invalidateCard(s.id);save();render()}
+function changeSource(s){const next=prompt('Pega la nueva URL de YouTube, Twitch, Kick o M3U8:',s.url);if(!next)return;if(!/^https?:\/\//i.test(next)){toast('URL no válida');return}destroyPlayer(s.id);if(s.url!==next.trim())delete s.sourceType;s.url=next.trim();delete s.capture;delete s.crop;invalidateCard(s.id);save();render()}
 
 function waitForIceGatheringComplete(pc,timeout=10000){
  return new Promise(resolve=>{
@@ -445,7 +445,7 @@ function startPlayer(s,wrap,card,options={}){
   }).catch(error=>{if(players.get(s.id)!==pending)return;players.delete(s.id);if(error.name!=='NotAllowedError')toast('No se pudo iniciar la captura: '+error.message);setPanelStatus(state,'● CAPTURA CANCELADA','disconnected')});
   return;
  }
- const kind=classify(s.url);
+ const kind=classify(s.url,s.sourceType);
  if(kind==='twitch'||kind==='kick'){
   const source=socialSource(s.url);
   const entry={id:s.id,social:kind};players.set(s.id,entry);
@@ -585,6 +585,9 @@ function startPlayer(s,wrap,card,options={}){
 }
 
 
+function isHlsManifest(content){
+ return content.split(/[\r\n]+/).some(line=>/^#EXT-X-(?:TARGETDURATION|MEDIA-SEQUENCE|STREAM-INF|I-FRAME-STREAM-INF|ENDLIST|PLAYLIST-TYPE|VERSION|MEDIA|MAP)(?::|$)/i.test(line.trim()));
+}
 async function importRemotePlaylist(presetUrl){
  const raw=presetUrl||prompt('Pega una URL de Twitch, Kick, YouTube o lista M3U/M3U8:');
  if(!raw)return;
@@ -601,8 +604,7 @@ async function importRemotePlaylist(presetUrl){
   const added=streams[streams.length-1];if(!source&&added){const card=dashboard.querySelector('[data-id="'+added.id+'"]');if(card)startPlayer(added,card.querySelector('.player-wrap'),card);}
   return;
  }
- const available=6-streams.length;
- if(available<=0){toast('Ya tienes 6 paneles. Elimina uno antes de importar.');return}
+ if(streams.length>=6){toast('Ya tienes 6 paneles. Elimina uno antes de importar.');return}
  const info=document.querySelector('#playlistInfo');
  const showError=message=>{
   info.hidden=false;info.textContent=message;toast(message);
@@ -659,6 +661,16 @@ async function importRemotePlaylist(presetUrl){
   if(typeof content!=='string')throw lastError||new Error('No se pudo descargar el archivo');
   content=content.replace(/^\uFEFF/,'').trim();
   if(!content.startsWith('#EXTM3U'))throw new Error('El archivo no comienza con #EXTM3U. Comprueba que el enlace apunte al archivo M3U y no a una página web.');
+  // Fetches may finish after the user has opened other sources. Calculate the
+  // free positions at commit time, not before the network request.
+  const available=6-streams.length;
+  if(available<=0){showError('Ya tienes 6 paneles. No se agregó ningún canal. Libera uno antes de importar.');return;}
+  if(isHlsManifest(content)){
+   // The URL of the manifest, not the URLs of its fragments or variants, is the source.
+   addStream(url.pathname.split('/').pop()||'Transmisión HLS',url.href,'hls');
+   info.textContent='Se detectó un manifiesto HLS individual. Se creó un panel; pulsa Reproducir para iniciar.';
+   return;
+  }
   const lines=content.split(/\r?\n/);
   const found=[];let name='';
   for(const rawLine of lines){
@@ -678,22 +690,16 @@ async function importRemotePlaylist(presetUrl){
     }
    }catch{}
   }
-  if(!found.length){
-   if(/#EXT-X-(TARGETDURATION|MEDIA-SEQUENCE|STREAM-INF|ENDLIST|PLAYLIST-TYPE|VERSION)/i.test(content)){
-    addStream(url.pathname.split('/').pop()||'Transmisión HLS',url.href);
-    info.textContent='Se detectó un manifiesto HLS individual. Se creó un panel; pulsa Reproducir para iniciar.';
-    return;
-   }
-   throw new Error('La lista se descargó, pero no contiene enlaces HTTP/HTTPS reconocibles.');
-  }
+  if(!found.length)throw new Error('La lista se descargó, pero no contiene enlaces HTTP/HTTPS reconocibles.');
   const selected=found.slice(0,available);
   for(const item of selected){
    streams.push({id:id(),name:item.name,url:item.url,size:'medium',tall:false,muted:true});
   }
   save();render();
   info.hidden=false;
-  info.textContent='Importación correcta: '+found.length+' canales detectados; '+selected.length+' paneles creados. '+(found.length>selected.length?'Quedan '+(found.length-selected.length)+' canales por importar porque el máximo es 6.':'');
-  toast('Se crearon '+selected.length+' paneles');
+  const remaining=found.length-selected.length;
+  info.textContent='Importación correcta: '+found.length+(found.length===1?' canal detectado; ':' canales detectados; ')+selected.length+(selected.length===1?' panel creado. ':' paneles creados. ')+(remaining?(remaining===1?'Queda 1 canal':'Quedan '+remaining+' canales')+' por importar porque el máximo es 6.':'');
+  toast(selected.length===1?'Se creó 1 panel':'Se crearon '+selected.length+' paneles');
  }catch(err){
   console.error('Multivista importRemotePlaylist:',err);
   showError('No se pudo importar la lista: '+(err?.message||'error desconocido'));
@@ -731,6 +737,7 @@ async function showRemoteChannels(rawUrl){
   }
   textContent=textContent.replace(/^\uFEFF/,'');
   if(!textContent.trim().startsWith('#EXTM3U'))throw new Error('El archivo no contiene una lista M3U válida');
+  if(isHlsManifest(textContent))throw new Error('Esta URL es un manifiesto HLS individual. Usa Fuentes → Importar URL para reproducirlo, no como lista de canales.');
   const channels=[];let pendingName='',pendingHasExtinf=false;
   for(const raw of textContent.split(/\r?\n/)){
    const line=String(raw ?? '').trim();if(!line)continue;
@@ -880,6 +887,7 @@ document.querySelector('#m3uFile').addEventListener('change',async e=>{
  try{
   const content=(await file.text()).replace(/^\uFEFF/,'').replace(/^\u0000+/,'');
   if(!content.trim().startsWith('#EXTM3U'))throw new Error('El archivo no comienza con #EXTM3U. No parece ser una lista M3U válida.');
+  if(isHlsManifest(content))throw new Error('Este archivo es un manifiesto HLS individual. Usa Fuentes → Importar URL con la dirección original del manifiesto para conservar sus segmentos.');
   const channels=[];let pendingName='';
   // Acepta LF, CRLF y CR, y extrae la URL aunque venga acompañada de espacios o comillas.
   for(const raw of content.split(/[\r\n]+/)){
